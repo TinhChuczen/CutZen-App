@@ -120,6 +120,7 @@
       </div>
     </div>
   </div>
+
   <!-- CHẾ ĐỘ 2: GHÉP HÌNH ẢNH ĐỘNG + NHẠC + GHI ÂM MICRO -->
   <div class="container" id="sectionPhoto" style="display: none;">
     <div class="workspace">
@@ -231,9 +232,83 @@
       }, 'google_translate_element');
     }
   </script>
-<script type="text/javascript" src="https://google.com"></script>
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
   <script>
-    // --- TIỆN ÍCH 1: KHỬ TIẾNG ỒN MICRO & LỌC GIỌNG NÓI ---
+    // --- HỆ THỐNG ÂM THANH HỢP NHẤT (LỌC GIỌNG + XUẤT VIDEO KHÔNG XUNG ĐỘT) ---
+    window._czAudio = {
+      ctx: null,
+      dest: null,
+      tone: 'warm',
+      nodes: {}
+    };
+
+    function getSharedAudio() {
+      if (!window._czAudio.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        window._czAudio.ctx = new AudioCtx();
+        window._czAudio.dest = window._czAudio.ctx.createMediaStreamDestination();
+      }
+      if (window._czAudio.ctx.state === 'suspended') {
+        window._czAudio.ctx.resume();
+      }
+      return window._czAudio;
+    }
+
+    function connectAudioNode(mediaEl, key, useVoiceFilter) {
+      const sys = getSharedAudio();
+      if (sys.nodes[key]) return sys.nodes[key];
+
+      const ctx = sys.ctx;
+      const src = ctx.createMediaElementSource(mediaEl);
+      const gain = ctx.createGain();
+      gain.gain.value = 1.0;
+
+      if (useVoiceFilter) {
+        const breathCut = ctx.createBiquadFilter();
+        breathCut.type = 'highpass';
+        breathCut.frequency.value = 120;
+
+        const hissCut = ctx.createBiquadFilter();
+        hissCut.type = 'lowpass';
+        hissCut.frequency.value = 6500;
+
+        const toneEQ = ctx.createBiquadFilter();
+        toneEQ.type = 'peaking';
+
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -24;
+        compressor.ratio.value = 4;
+
+        src.connect(breathCut);
+        breathCut.connect(hissCut);
+        hissCut.connect(toneEQ);
+        toneEQ.connect(compressor);
+        compressor.connect(gain);
+
+        sys.nodes[key] = { src, gain, toneEQ };
+        updateVoiceToneEQ();
+      } else {
+        src.connect(gain);
+        sys.nodes[key] = { src, gain, toneEQ: null };
+      }
+
+      gain.connect(ctx.destination);
+      gain.connect(sys.dest);
+      return sys.nodes[key];
+    }
+
+    function updateVoiceToneEQ() {
+      const tone = window._czAudio.tone;
+      Object.values(window._czAudio.nodes).forEach(function (node) {
+        if (!node.toneEQ) return;
+        const eq = node.toneEQ;
+        if (tone === 'clear') { eq.frequency.value = 2800; eq.gain.value = 6; }
+        else if (tone === 'deep') { eq.frequency.value = 180; eq.gain.value = 7; }
+        else { eq.frequency.value = 320; eq.gain.value = 5; }
+      });
+    }
+
     (function () {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         const origGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -250,41 +325,6 @@
         };
       }
 
-      let currentTone = 'warm';
-      function applyVoiceFilter(mediaEl) {
-        if (!mediaEl || mediaEl.dataset.filtered) return;
-        mediaEl.dataset.filtered = 'true';
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-
-        mediaEl.addEventListener('play', function () {
-          if (!mediaEl._ctx) {
-            const ctx = new AudioCtx();
-            const src = ctx.createMediaElementSource(mediaEl);
-            const breathCut = ctx.createBiquadFilter();
-            breathCut.type = 'highpass'; breathCut.frequency.value = 120;
-            const hissCut = ctx.createBiquadFilter();
-            hissCut.type = 'lowpass'; hissCut.frequency.value = 6500;
-            const toneEQ = ctx.createBiquadFilter();
-            toneEQ.type = 'peaking';
-            const compressor = ctx.createDynamicsCompressor();
-            compressor.threshold.value = -24; compressor.ratio.value = 4;
-
-            src.connect(breathCut);
-            breathCut.connect(hissCut);
-            hissCut.connect(toneEQ);
-            toneEQ.connect(compressor);
-            compressor.connect(ctx.destination);
-            mediaEl._ctx = ctx; mediaEl._toneEQ = toneEQ;
-          }
-          if (mediaEl._ctx.state === 'suspended') mediaEl._ctx.resume();
-          const eq = mediaEl._toneEQ;
-          if (currentTone === 'clear') { eq.frequency.value = 2800; eq.gain.value = 6; }
-          else if (currentTone === 'deep') { eq.frequency.value = 180; eq.gain.value = 7; }
-          else { eq.frequency.value = 320; eq.gain.value = 5; }
-        });
-      }
-
       window.addEventListener('DOMContentLoaded', function () {
         const bar = document.createElement('div');
         bar.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;background:#1e293b;color:#fff;padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
@@ -295,8 +335,10 @@
           '<option value="deep">Trầm dày</option>' +
           '</select>';
         document.body.appendChild(bar);
-        document.getElementById('czVoiceTone').addEventListener('change', function (e) { currentTone = e.target.value; });
-        setInterval(function () { document.querySelectorAll('audio, video').forEach(applyVoiceFilter); }, 1000);
+        document.getElementById('czVoiceTone').addEventListener('change', function (e) {
+          window._czAudio.tone = e.target.value;
+          updateVoiceToneEQ();
+        });
       });
     })();
 
@@ -384,9 +426,8 @@
 
     function parseTime(str) {
       const p = str.split(':').map(Number);
-            if (p.length === 3) return (p.at(0) || 0) * 3600 + (p.at(1) || 0) * 60 + (p.at(2) || 0);
+      if (p.length === 3) return (p.at(0) || 0) * 3600 + (p.at(1) || 0) * 60 + (p.at(2) || 0);
       if (p.length === 2) return (p.at(0) || 0) * 60 + (p.at(1) || 0);
-
       return Number(str) || 0;
     }
 
@@ -397,7 +438,7 @@
     const statusText = document.getElementById('status');
 
     videoInput.addEventListener('change', function (e) {
-        const file = e.target.files;   
+      const file = e.target.files[0];
       if (!file) return;
       videoPreview.src = URL.createObjectURL(file);
       document.getElementById('workspace').style.display = 'grid';
@@ -406,6 +447,11 @@
         document.getElementById('endTime').value = formatTime(videoPreview.duration);
         statusText.innerText = '✅ Đã tải video sẵn sàng chỉnh sửa!';
       };
+    });
+
+    videoPreview.addEventListener('play', function () {
+      const node = connectAudioNode(videoPreview, 'video1', true);
+      node.gain.gain.value = document.getElementById('volume').value / 100;
     });
 
     function setMarker(type) {
@@ -428,13 +474,18 @@
       document.getElementById('valPitch').innerText = p + 'x';
 
       videoPreview.style.filter = 'brightness(' + b + '%) contrast(' + c + '%) saturate(' + s + '%)';
-      videoPreview.volume = Math.min(1, v / 100);
       videoPreview.playbackRate = parseFloat(p);
+      if (window._czAudio.nodes['video1']) {
+        window._czAudio.nodes['video1'].gain.gain.value = v / 100;
+      } else {
+        videoPreview.volume = Math.min(1, v / 100);
+      }
     }
 
     ['brightness', 'contrast', 'saturate', 'volume', 'pitch'].forEach(function (id) {
       document.getElementById(id).addEventListener('input', updateVideoFilterPreview);
     });
+
     // Ghi âm lồng tiếng Chế độ 1
     let vRecorder, vChunks = [];
     const voiceOverBtn = document.getElementById('voiceOverBtn');
@@ -482,27 +533,16 @@
       processCanvas.height = videoPreview.videoHeight || 720;
       const ctx = processCanvas.getContext('2d');
 
-            if (!window._exportCtx1) {
-        window._exportCtx1 = new (window.AudioContext || window.webkitAudioContext)();
-        window._exportDest1 = window._exportCtx1.createMediaStreamDestination();
-        window._vSrc = window._exportCtx1.createMediaElementSource(videoPreview);
-        window._vGain = window._exportCtx1.createGain();
-        window._vSrc.connect(window._vGain);
-        window._vGain.connect(window._exportDest1);
-        window._vGain.connect(window._exportCtx1.destination);
-      }
-      const audioCtx = window._exportCtx1;
-      const dest = window._exportDest1;
-      window._vGain.gain.value = document.getElementById('volume').value / 100;
+      const sys = getSharedAudio();
+      const vNode = connectAudioNode(videoPreview, 'video1', true);
+      vNode.gain.gain.value = document.getElementById('volume').value / 100;
 
-      if (voiceAudio.src && !window._voSrc) {
-        window._voSrc = audioCtx.createMediaElementSource(voiceAudio);
-        window._voSrc.connect(dest);
-        window._voSrc.connect(audioCtx.destination);
+      if (voiceAudio.src) {
+        connectAudioNode(voiceAudio, 'voice1', true);
       }
 
       const canvasStream = processCanvas.captureStream(30);
-      const combined = new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      const combined = new MediaStream([...canvasStream.getVideoTracks(), ...sys.dest.stream.getAudioTracks()]);
       const mime = getSupportedVideoType();
       const recorder = mime ? new MediaRecorder(combined, { mimeType: mime }) : new MediaRecorder(combined);
       const chunks = [];
@@ -543,6 +583,7 @@
       }
       renderFrame();
     });
+
     // === CHẾ ĐỘ 2: GHÉP ẢNH ĐỘNG + NHẠC + NHÂN VẬT ===
     let loadedImages = [];
     let overlayImg = null;
@@ -635,7 +676,7 @@
       if (tone === 'vivid') f += 'saturate(150%) brightness(105%)';
       else if (tone === 'bw') f += 'grayscale(100%)';
       else if (tone === 'sepia') f += 'sepia(85%)';
-      else if (tone === 'cool') f += 'hue-rotate(180deg) saturate(85%)';
+      else if (tone === 'cool') f += 'hue-rotate(20deg) saturate(90%) brightness(102%)';
       else if (tone === 'warm') f += 'sepia(30%) saturate(130%)';
       return f;
     }
@@ -682,36 +723,24 @@
       const secPerImg = parseInt(document.getElementById('secPerImg').value, 10);
       const motion = document.getElementById('motionEffect').value;
       const totalDuration = loadedImages.length * secPerImg;
-if (!window._exportCtx2) {
-      window._exportCtx2 = new (window.AudioContext || window.webkitAudioContext)();
-      window._exportDest2 = window._exportCtx2.createMediaStreamDestination();
-    }
-    const audioCtx = window._exportCtx2;
-    const dest = window._exportDest2;
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-    const bgMusic = document.getElementById('bgMusicPlayer');
-    if (bgMusic && bgMusic.src) {
-      if (!window._mSrc2) {
-        window._mSrc2 = audioCtx.createMediaElementSource(bgMusic);
-        window._mSrc2.connect(dest);
-        window._mSrc2.connect(audioCtx.destination);
-      }
-      bgMusic.currentTime = 0;
-      bgMusic.loop = true;
-      bgMusic.play();
-    }
+      const sys = getSharedAudio();
+      const bgMusic = document.getElementById('bgMusicPlayer');
 
-    if (typeof photoVoicePlayer !== 'undefined' && photoVoicePlayer.src) {
-      if (!window._vSrc2) {
-        window._vSrc2 = audioCtx.createMediaElementSource(photoVoicePlayer);
-        window._vSrc2.connect(dest);
-        window._vSrc2.connect(audioCtx.destination);
+      if (bgMusic && bgMusic.src) {
+        connectAudioNode(bgMusic, 'music2', false);
+        bgMusic.currentTime = 0;
+        bgMusic.loop = true;
+        bgMusic.play();
       }
-      photoVoicePlayer.currentTime = 0;
-      photoVoicePlayer.play();
-    }
-      const stream = new MediaStream([...photoCanvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+
+      if (photoVoicePlayer && photoVoicePlayer.src) {
+        connectAudioNode(photoVoicePlayer, 'voice2', true);
+        photoVoicePlayer.currentTime = 0;
+        photoVoicePlayer.play();
+      }
+
+      const stream = new MediaStream([...photoCanvas.captureStream(30).getVideoTracks(), ...sys.dest.stream.getAudioTracks()]);
       const mime = getSupportedVideoType();
       const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       const chunks = [];
