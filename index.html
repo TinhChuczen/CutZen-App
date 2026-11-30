@@ -857,29 +857,41 @@
       }
       requestAnimationFrame(animateSlides);
     });
-       // --- TẠO ẢNH AI MIỄN PHÍ TỪ CÂU LỆNH, CHO TẢI VỀ & ĐƯA VÀO DANH SÁCH GHÉP VIDEO ---
-    function generateFreeAiImage() {
+          // --- TẠO ẢNH AI MIỄN PHÍ (TỰ DỊCH TIẾNG VIỆT & CHỐNG LỖI MÁY CHỦ BẬN) ---
+    async function generateFreeAiImage() {
       const promptInput = document.getElementById('aiPromptInput');
       const statusEl = document.getElementById('aiImgStatus');
       const btn = document.getElementById('btnGenAiImg');
       const dlBtn = document.getElementById('downloadAiImgBtn');
-      const prompt = promptInput.value.trim();
+      const rawPrompt = promptInput.value.trim();
 
-      if (!prompt) {
+      if (!rawPrompt) {
         statusEl.innerText = '⚠️ Vui lòng nhập mô tả hình ảnh muốn tạo!';
         return;
       }
 
       btn.disabled = true;
       dlBtn.style.display = 'none';
-      statusEl.innerText = '⏳ AI đang vẽ ảnh (mất khoảng 5-12 giây, vui lòng đợi)...';
+      statusEl.innerText = '⏳ Đang dịch câu lệnh & gửi tới AI vẽ ảnh...';
+
+      // Tự động dịch tiếng Việt sang tiếng Anh miễn phí để AI vẽ chuẩn xác và nhanh hơn
+      let finalPrompt = rawPrompt;
+      try {
+        const transRes = await fetch('https://translated.net' + encodeURIComponent(rawPrompt) + '&langpair=vi|en');
+        const transData = await transRes.json();
+        if (transData && transData.responseData && transData.responseData.translatedText) {
+          finalPrompt = transData.responseData.translatedText;
+        }
+      } catch (e) {}
+
+      statusEl.innerText = '🎨 AI đang vẽ "' + finalPrompt + '" (đợi 5-12 giây)...';
 
       const seed = Math.floor(Math.random() * 1000000);
       const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
-      const imgUrl = baseHost + encodeURIComponent(prompt) + '?width=1280&height=720&nologo=true&seed=' + seed;
+      const imgUrl = baseHost + encodeURIComponent(finalPrompt) + '?width=1280&height=720&nologo=true&model=flux&seed=' + seed;
 
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      // Không dùng crossOrigin để tránh bị trình duyệt chặn nhầm ảnh
 
       img.onload = function () {
         loadedImages.push(img);
@@ -887,40 +899,27 @@
         thumb.src = imgUrl;
         document.getElementById('thumbList').appendChild(thumb);
 
-        // Tạo tệp ảnh để tải thẳng về máy không bị mở tab mới
-        try {
-          const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = img.naturalWidth || 1280;
-          tempCanvas.height = img.naturalHeight || 720;
-          tempCanvas.getContext('2d').drawImage(img, 0, 0);
-          tempCanvas.toBlob(function (blob) {
-            if (blob) {
-              dlBtn.href = URL.createObjectURL(blob);
-              dlBtn.download = 'CutZen_AI_' + Date.now() + '.jpg';
-              dlBtn.style.display = 'block';
-            }
-          }, 'image/jpeg', 0.92);
-        } catch (e) {
-          dlBtn.href = imgUrl;
-          dlBtn.target = '_blank';
-          dlBtn.style.display = 'block';
-        }
+        // Hiện nút tải ảnh về máy
+        dlBtn.href = imgUrl;
+        dlBtn.target = '_blank';
+        dlBtn.download = 'CutZen_AI_' + Date.now() + '.jpg';
+        dlBtn.style.display = 'block';
 
         document.getElementById('imgCountText').innerText = '✅ Đã có ' + loadedImages.length + ' ảnh cảnh nền';
         document.getElementById('photoStatus').innerText = 'Đã thêm ảnh AI vào danh sách ghép video!';
-        statusEl.innerText = '🎉 Tạo ảnh AI thành công! Bấm nút xanh bên dưới để tải ảnh về hoặc tạo thêm ảnh mới.';
+        statusEl.innerText = '🎉 Tạo ảnh AI thành công! Bấm nút xanh bên dưới để mở/lưu ảnh về máy.';
         promptInput.value = '';
         btn.disabled = false;
         refreshPhotoPreview();
       };
 
       img.onerror = function () {
-        statusEl.innerText = '❌ Máy chủ AI đang quá tải, vui lòng bấm Tạo ảnh lại sau 5 giây (nên dùng mô tả ngắn gọn).';
+        statusEl.innerText = '❌ Máy chủ AI miễn phí đang quá tải toàn cầu, vui lòng bấm Tạo ảnh lại sau 5 giây.';
         btn.disabled = false;
       };
 
       img.src = imgUrl;
-    } 
+    }
   </script>
 </body>
 </html>
