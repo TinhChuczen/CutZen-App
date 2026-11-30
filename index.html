@@ -857,7 +857,7 @@
       }
       requestAnimationFrame(animateSlides);
     });
-               // --- TẠO ẢNH AI SIÊU THỰC TỐC ĐỘ CAO + TỰ CHUYỂN MÁY CHỦ DỰ PHÒNG ---
+                // --- TẠO ẢNH AI SIÊU NÉT FULL HD (FLUX-REALISM + ENHANCE) ---
     async function generateFreeAiImage() {
       const promptInput = document.getElementById('aiPromptInput');
       const statusEl = document.getElementById('aiImgStatus');
@@ -872,7 +872,7 @@
 
       btn.disabled = true;
       dlBtn.style.display = 'none';
-      statusEl.innerText = '⏳ Đang dịch & tối ưu câu lệnh nhiếp ảnh...';
+      statusEl.innerText = '⏳ Đang dịch & tối ưu câu lệnh nhiếp ảnh sắc nét...';
 
       // 1. Tự động dịch tiếng Việt sang tiếng Anh
       let finalPrompt = rawPrompt;
@@ -885,14 +885,14 @@
         }
       } catch (e) {}
 
-      const realisticPrompt = finalPrompt + ', candid real life photography, 35mm lens, natural golden sunlight, sharp focus, ultra realistic, 8k, no cartoon';
+      const realisticPrompt = finalPrompt + ', candid real life photography, 85mm portrait lens, natural golden sunlight, detailed eyes and skin texture, crisp sharp focus, ultra realistic, 8k uhd, no blur, no cartoon';
 
-      // 2. Danh sách cấu hình dự phòng (Lần 1 dùng Flux, Lần 2 & 3 tự chuyển sang máy chủ tốc độ nhanh nếu Flux bận)
+      // 2. Ưu tiên mô hình chuyên chụp chân dung siêu nét (flux-realism) & tự làm nét
       const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
       const configs = [
-        '&model=flux',
-        '&model=turbo',
-        ''
+        '&model=flux-realism&enhance=true',
+        '&model=flux&enhance=true',
+        '&enhance=true'
       ];
 
       let successBlob = null;
@@ -900,14 +900,14 @@
       for (let i = 0; i < configs.length; i++) {
         try {
           statusEl.innerText = i === 0
-            ? '📸 AI đang dựng ảnh chân thực (đợi 5-10 giây)...'
-            : '⚡ Đang chuyển sang máy chủ tốc độ cao dự phòng (' + (i + 1) + '/3)...';
+            ? '📸 AI đang dựng ảnh siêu nét Full HD (đợi 6-15 giây)...'
+            : '⚡ Đang chuyển sang máy chủ dự phòng chất lượng cao (' + (i + 1) + '/3)...';
 
           const seed = Math.floor(Math.random() * 1000000);
-          const imgUrl = baseHost + encodeURIComponent(realisticPrompt) + '?width=1024&height=576&nologo=true&seed=' + seed + configs[i];
+          const imgUrl = baseHost + encodeURIComponent(realisticPrompt) + '?width=1280&height=720&nologo=true&seed=' + seed + configs[i];
 
           const controller = new AbortController();
-          const timeoutId = setTimeout(function () { controller.abort(); }, 18000); // Tự ngắt nếu đợi quá 18 giây
+          const timeoutId = setTimeout(function () { controller.abort(); }, 22000);
 
           const response = await fetch(imgUrl, { signal: controller.signal });
           clearTimeout(timeoutId);
@@ -924,7 +924,7 @@
       }
 
       if (!successBlob) {
-        statusEl.innerText = '❌ Máy chủ AI miễn phí đang bảo trì tạm thời, bạn vui lòng bấm Tạo ảnh lại sau 10 giây.';
+        statusEl.innerText = '❌ Máy chủ AI miễn phí đang quá tải toàn cầu, bạn vui lòng bấm Tạo ảnh lại sau 10 giây.';
         btn.disabled = false;
         return;
       }
@@ -956,12 +956,12 @@
 
         dlBtn.href = localObjUrl;
         dlBtn.removeAttribute('target');
-        dlBtn.download = 'CutZen_RealPhoto_' + Date.now() + '.jpg';
+        dlBtn.download = 'CutZen_HD_' + Date.now() + '.jpg';
         dlBtn.style.display = 'block';
 
         document.getElementById('imgCountText').innerText = '✅ Đã có ' + loadedImages.length + ' ảnh cảnh nền';
-        document.getElementById('photoStatus').innerText = 'Xem trước ảnh chân thực vừa tạo ở khung bên trên';
-        statusEl.innerText = '🎉 Tạo ảnh chân thực thành công! Hình đã hiện ngay bên dưới.';
+        document.getElementById('photoStatus').innerText = 'Xem trước ảnh siêu nét vừa tạo ở khung bên trên';
+        statusEl.innerText = '🎉 Tạo ảnh siêu nét thành công! Hình đã hiện ngay bên dưới.';
         promptInput.value = '';
 
         drawPhotoFrame(img, 1.0);
@@ -970,7 +970,7 @@
       } finally {
         btn.disabled = false;
       }
-    }    
+    } 
   </script>
 </body>
 </html>
