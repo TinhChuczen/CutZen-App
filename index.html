@@ -857,7 +857,7 @@
       }
       requestAnimationFrame(animateSlides);
     });
-             // --- TẠO ẢNH AI SIÊU THỰC + CHỐNG MÁY CHỦ BẬN + HIỆN HÌNH NGAY LẬP TỨC ---
+               // --- TẠO ẢNH AI SIÊU THỰC TỐC ĐỘ CAO + TỰ CHUYỂN MÁY CHỦ DỰ PHÒNG ---
     async function generateFreeAiImage() {
       const promptInput = document.getElementById('aiPromptInput');
       const statusEl = document.getElementById('aiImgStatus');
@@ -872,7 +872,7 @@
 
       btn.disabled = true;
       dlBtn.style.display = 'none';
-      statusEl.innerText = '⏳ Đang dịch & tối ưu câu lệnh nhiếp ảnh chân thực...';
+      statusEl.innerText = '⏳ Đang dịch & tối ưu câu lệnh nhiếp ảnh...';
 
       // 1. Tự động dịch tiếng Việt sang tiếng Anh
       let finalPrompt = rawPrompt;
@@ -885,43 +885,51 @@
         }
       } catch (e) {}
 
-      // 2. Tự động gắn từ khóa nhiếp ảnh chân thực như ảnh chụp ngoài đời thật
-      const realisticPrompt = finalPrompt + ', candid real life photography, shot on 35mm lens, natural golden sunlight, realistic skin texture, sharp focus, depth of field, ultra realistic, 8k uhd, no cartoon, no illustration';
+      const realisticPrompt = finalPrompt + ', candid real life photography, 35mm lens, natural golden sunlight, sharp focus, ultra realistic, 8k, no cartoon';
 
-      // 3. Cơ chế chống máy chủ bận: Tự động thử lại tối đa 3 lần
-      let successBlob = null;
+      // 2. Danh sách cấu hình dự phòng (Lần 1 dùng Flux, Lần 2 & 3 tự chuyển sang máy chủ tốc độ nhanh nếu Flux bận)
       const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
+      const configs = [
+        '&model=flux',
+        '&model=turbo',
+        ''
+      ];
 
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      let successBlob = null;
+
+      for (let i = 0; i < configs.length; i++) {
         try {
-          statusEl.innerText = attempt === 1
-            ? '📸 AI đang chụp & dựng ảnh chân thực (đợi 6-15 giây)...'
-            : '🔄 Máy chủ hơi đông, đang tự động kết nối lại (Lần ' + attempt + '/3)...';
+          statusEl.innerText = i === 0
+            ? '📸 AI đang dựng ảnh chân thực (đợi 5-10 giây)...'
+            : '⚡ Đang chuyển sang máy chủ tốc độ cao dự phòng (' + (i + 1) + '/3)...';
 
           const seed = Math.floor(Math.random() * 1000000);
-          const imgUrl = baseHost + encodeURIComponent(realisticPrompt) + '?width=1280&height=720&nologo=true&model=flux&enhance=true&seed=' + seed;
+          const imgUrl = baseHost + encodeURIComponent(realisticPrompt) + '?width=1024&height=576&nologo=true&seed=' + seed + configs[i];
 
-          const response = await fetch(imgUrl);
-          if (!response.ok) throw new Error('Server busy');
+          const controller = new AbortController();
+          const timeoutId = setTimeout(function () { controller.abort(); }, 18000); // Tự ngắt nếu đợi quá 18 giây
+
+          const response = await fetch(imgUrl, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) throw new Error('Busy');
           const blob = await response.blob();
-          if (!blob.type.startsWith('image/') || blob.size < 2000) throw new Error('Invalid image');
+          if (!blob.type.startsWith('image/') || blob.size < 2000) throw new Error('Invalid');
 
           successBlob = blob;
           break;
         } catch (err) {
-          if (attempt < 3) {
-            await new Promise(function (r) { setTimeout(r, 2500); });
-          }
+          await new Promise(function (r) { setTimeout(r, 1000); });
         }
       }
 
       if (!successBlob) {
-        statusEl.innerText = '❌ Máy chủ AI miễn phí đang quá tải toàn cầu, bạn vui lòng bấm Tạo ảnh lại sau vài giây.';
+        statusEl.innerText = '❌ Máy chủ AI miễn phí đang bảo trì tạm thời, bạn vui lòng bấm Tạo ảnh lại sau 10 giây.';
         btn.disabled = false;
         return;
       }
 
-      // 4. Nạp ảnh thật & HIỆN HÌNH NGAY LẬP TỨC trên màn hình
+      // 3. Nạp ảnh thật & HIỆN HÌNH NGAY LẬP TỨC
       try {
         const localObjUrl = URL.createObjectURL(successBlob);
         const img = new Image();
@@ -936,7 +944,6 @@
         thumb.src = localObjUrl;
         document.getElementById('thumbList').appendChild(thumb);
 
-        // Hiện ảnh xem trước lớn ngay bên dưới ô gõ lệnh để thấy hình ngay trên điện thoại
         let instantPreview = document.getElementById('instantAiPreview');
         if (!instantPreview) {
           instantPreview = document.createElement('img');
@@ -956,15 +963,14 @@
         document.getElementById('photoStatus').innerText = 'Xem trước ảnh chân thực vừa tạo ở khung bên trên';
         statusEl.innerText = '🎉 Tạo ảnh chân thực thành công! Hình đã hiện ngay bên dưới.';
         promptInput.value = '';
-        
-        // Vẽ ngay tấm ảnh vừa tạo lên khung video lớn
+
         drawPhotoFrame(img, 1.0);
       } catch (e) {
         statusEl.innerText = '❌ Lỗi hiển thị ảnh trên trình duyệt, vui lòng thử lại.';
       } finally {
         btn.disabled = false;
       }
-    }
+    }    
   </script>
 </body>
 </html>
