@@ -857,9 +857,8 @@
       }
       requestAnimationFrame(animateSlides);
     });
-   
-    // --- TẠO ẢNH AI MIỄN PHÍ TỪ CÂU LỆNH, CHO TẢI VỀ & ĐƯA VÀO DANH SÁCH GHÉP VIDEO ---
-    async function generateFreeAiImage() {
+       // --- TẠO ẢNH AI MIỄN PHÍ TỪ CÂU LỆNH, CHO TẢI VỀ & ĐƯA VÀO DANH SÁCH GHÉP VIDEO ---
+    function generateFreeAiImage() {
       const promptInput = document.getElementById('aiPromptInput');
       const statusEl = document.getElementById('aiImgStatus');
       const btn = document.getElementById('btnGenAiImg');
@@ -873,45 +872,55 @@
 
       btn.disabled = true;
       dlBtn.style.display = 'none';
-      statusEl.innerText = '⏳ AI đang vẽ ảnh (mất khoảng 5-10 giây)...';
+      statusEl.innerText = '⏳ AI đang vẽ ảnh (mất khoảng 5-12 giây, vui lòng đợi)...';
 
-      try {
-        const seed = Math.floor(Math.random() * 100000);
-        const url = 'https://pollinations.ai' + encodeURIComponent(prompt) + '?width=1280&height=720&nologo=true&seed=' + seed;
-        
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Lỗi kết nối máy chủ AI');
-        const blob = await response.blob();
-        const objUrl = URL.createObjectURL(blob);
+      const seed = Math.floor(Math.random() * 1000000);
+      const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
+      const imgUrl = baseHost + encodeURIComponent(prompt) + '?width=1280&height=720&nologo=true&seed=' + seed;
 
-        const img = new Image();
-        await new Promise(function (resolve, reject) {
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = objUrl;
-        });
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
 
+      img.onload = function () {
         loadedImages.push(img);
         const thumb = document.createElement('img');
-        thumb.src = objUrl;
+        thumb.src = imgUrl;
         document.getElementById('thumbList').appendChild(thumb);
 
-        // Kích hoạt nút tải ảnh AI vừa vẽ về máy
-        dlBtn.href = objUrl;
-        dlBtn.download = 'CutZen_AI_' + Date.now() + '.jpg';
-        dlBtn.style.display = 'block';
+        // Tạo tệp ảnh để tải thẳng về máy không bị mở tab mới
+        try {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = img.naturalWidth || 1280;
+          tempCanvas.height = img.naturalHeight || 720;
+          tempCanvas.getContext('2d').drawImage(img, 0, 0);
+          tempCanvas.toBlob(function (blob) {
+            if (blob) {
+              dlBtn.href = URL.createObjectURL(blob);
+              dlBtn.download = 'CutZen_AI_' + Date.now() + '.jpg';
+              dlBtn.style.display = 'block';
+            }
+          }, 'image/jpeg', 0.92);
+        } catch (e) {
+          dlBtn.href = imgUrl;
+          dlBtn.target = '_blank';
+          dlBtn.style.display = 'block';
+        }
 
         document.getElementById('imgCountText').innerText = '✅ Đã có ' + loadedImages.length + ' ảnh cảnh nền';
         document.getElementById('photoStatus').innerText = 'Đã thêm ảnh AI vào danh sách ghép video!';
         statusEl.innerText = '🎉 Tạo ảnh AI thành công! Bấm nút xanh bên dưới để tải ảnh về hoặc tạo thêm ảnh mới.';
         promptInput.value = '';
-        refreshPhotoPreview();
-      } catch (err) {
-        statusEl.innerText = '❌ Máy chủ AI miễn phí đang bận, vui lòng thử lại sau vài giây.';
-      } finally {
         btn.disabled = false;
-      }
-    }
+        refreshPhotoPreview();
+      };
+
+      img.onerror = function () {
+        statusEl.innerText = '❌ Máy chủ AI đang quá tải, vui lòng bấm Tạo ảnh lại sau 5 giây (nên dùng mô tả ngắn gọn).';
+        btn.disabled = false;
+      };
+
+      img.src = imgUrl;
+    } 
   </script>
 </body>
 </html>
