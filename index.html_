@@ -397,7 +397,7 @@
     const statusText = document.getElementById('status');
 
     videoInput.addEventListener('change', function (e) {
-            const file = e.target.files;
+        const file = e.target.files;   
       if (!file) return;
       videoPreview.src = URL.createObjectURL(file);
       document.getElementById('workspace').style.display = 'grid';
@@ -482,16 +482,23 @@
       processCanvas.height = videoPreview.videoHeight || 720;
       const ctx = processCanvas.getContext('2d');
 
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = audioCtx.createMediaStreamDestination();
-      const vSrc = audioCtx.createMediaElementSource(videoPreview);
-      const vGain = audioCtx.createGain();
-      vGain.gain.value = document.getElementById('volume').value / 100;
-      vSrc.connect(vGain); vGain.connect(dest); vGain.connect(audioCtx.destination);
+            if (!window._exportCtx1) {
+        window._exportCtx1 = new (window.AudioContext || window.webkitAudioContext)();
+        window._exportDest1 = window._exportCtx1.createMediaStreamDestination();
+        window._vSrc = window._exportCtx1.createMediaElementSource(videoPreview);
+        window._vGain = window._exportCtx1.createGain();
+        window._vSrc.connect(window._vGain);
+        window._vGain.connect(window._exportDest1);
+        window._vGain.connect(window._exportCtx1.destination);
+      }
+      const audioCtx = window._exportCtx1;
+      const dest = window._exportDest1;
+      window._vGain.gain.value = document.getElementById('volume').value / 100;
 
-      if (voiceAudio.src) {
-        const voSrc = audioCtx.createMediaElementSource(voiceAudio);
-        voSrc.connect(dest); voSrc.connect(audioCtx.destination);
+      if (voiceAudio.src && !window._voSrc) {
+        window._voSrc = audioCtx.createMediaElementSource(voiceAudio);
+        window._voSrc.connect(dest);
+        window._voSrc.connect(audioCtx.destination);
       }
 
       const canvasStream = processCanvas.captureStream(30);
@@ -675,22 +682,35 @@
       const secPerImg = parseInt(document.getElementById('secPerImg').value, 10);
       const motion = document.getElementById('motionEffect').value;
       const totalDuration = loadedImages.length * secPerImg;
+if (!window._exportCtx2) {
+      window._exportCtx2 = new (window.AudioContext || window.webkitAudioContext)();
+      window._exportDest2 = window._exportCtx2.createMediaStreamDestination();
+    }
+    const audioCtx = window._exportCtx2;
+    const dest = window._exportDest2;
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = audioCtx.createMediaStreamDestination();
-      const bgMusic = document.getElementById('bgMusicPlayer');
-
-      if (bgMusic.src) {
-        const mSrc = audioCtx.createMediaElementSource(bgMusic);
-        mSrc.connect(dest); mSrc.connect(audioCtx.destination);
-        bgMusic.currentTime = 0; bgMusic.loop = true; bgMusic.play();
+    const bgMusic = document.getElementById('bgMusicPlayer');
+    if (bgMusic && bgMusic.src) {
+      if (!window._mSrc2) {
+        window._mSrc2 = audioCtx.createMediaElementSource(bgMusic);
+        window._mSrc2.connect(dest);
+        window._mSrc2.connect(audioCtx.destination);
       }
-      if (photoVoicePlayer.src) {
-        const vSrc = audioCtx.createMediaElementSource(photoVoicePlayer);
-        vSrc.connect(dest); vSrc.connect(audioCtx.destination);
-        photoVoicePlayer.currentTime = 0; photoVoicePlayer.play();
-      }
+      bgMusic.currentTime = 0;
+      bgMusic.loop = true;
+      bgMusic.play();
+    }
 
+    if (typeof photoVoicePlayer !== 'undefined' && photoVoicePlayer.src) {
+      if (!window._vSrc2) {
+        window._vSrc2 = audioCtx.createMediaElementSource(photoVoicePlayer);
+        window._vSrc2.connect(dest);
+        window._vSrc2.connect(audioCtx.destination);
+      }
+      photoVoicePlayer.currentTime = 0;
+      photoVoicePlayer.play();
+    }
       const stream = new MediaStream([...photoCanvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
       const mime = getSupportedVideoType();
       const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
