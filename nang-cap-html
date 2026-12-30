@@ -1,1 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CutZen AI Agent Pro - Tự Động Tạo Kịch Bản & Video AI</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 15px; min-height: 100vh; }
+    .header { width: 100%; max-width: 1050px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+    h1 { color: #38bdf8; margin: 0; font-size: 24px; }
+    .badge { background: linear-gradient(90deg, #8b5cf6, #ec4899); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .agent-box { max-width: 1050px; width: 100%; background: linear-gradient(145deg, #1e1b4b, #1e293b); border: 2px solid #8b5cf6; border-radius: 16px; padding: 20px; margin-bottom: 18px; box-shadow: 0 10px 25px rgba(139, 92, 246, 0.25); }
+    .agent-box h2 { margin: 0 0 8px 0; font-size: 18px; color: #c084fc; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"], select { padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    .btn-agent { background: linear-gradient(90deg, #8b5cf6, #0284c7); color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; white-space: nowrap; transition: 0.2s; }
+    .btn-agent:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-agent:disabled { background: #475569; cursor: not-allowed; transform: none; }
+    .agent-log { margin-top: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; color: #38bdf8; min-height: 45px; line-height: 1.6; }
+    .container { max-width: 1050px; width: 100%; background: #1e293b; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .workspace { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .workspace { grid-template-columns: 1fr; } }
+    canvas { width: 100%; border-radius: 10px; background: #000; max-height: 460px; object-fit: contain; }
+    .controls { background: #0f172a; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .group { border-bottom: 1px solid #334155; padding-bottom: 10px; }
+    .group h3 { margin: 0 0 8px 0; font-size: 15px; color: #38bdf8; }
+    label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; color: #cbd5e1; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    button.primary { background: #10b981; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; }
+    button.record { background: #e11d48; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 6px; font-size: 13px; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .scene-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 220px; overflow-y: auto; }
+    .scene-item { display: flex; gap: 10px; align-items: center; background: #0f172a; padding: 8px; border-radius: 8px; border: 1px solid #334155; }
+    .scene-item img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #38bdf8; }
+    .scene-item input { flex: 1; font-size: 12px; padding: 6px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🤖 CutZen AI Agent Pro</h1>
+    <span class="badge">AI Tự Hành Cấp Độ 3 • 1-Click Video</span>
+  </div>
+
+  <!-- KHU VỰC AI ĐẠO DIỄN TỰ HÀNH -->
+  <div class="agent-box">
+    <h2>✨ AI Đạo Diễn Tự Động (Nhập 1 chủ đề -> Tự viết kịch bản & Tự vẽ 4 cảnh)</h2>
+    <div class="row">
+      <input type="text" id="agentTopic" placeholder="VD: Triết lý sống bình yên, Bí quyết thành công, Du lịch Đà Lạt..." style="flex: 2; min-width: 240px;">
+      <select id="agentStyle" style="flex: 1; min-width: 160px;">
+        <option value="zen">🧘 Phong cách Thiền & Chữa lành</option>
+        <option value="motivation">🔥 Truyền cảm hứng & Triết lý</option>
+        <option value="story">📖 Kể chuyện & Khám phá</option>
+      </select>
+      <button type="button" class="btn-agent" id="runAgentBtn" onclick="runAutoDirectorAgent()">🚀 Kích Hoạt AI Tự Làm Video</button>
+    </div>
+    <div class="agent-log" id="agentLog">🤖 Sẵn sàng! Hãy nhập một chủ đề bất kỳ và bấm nút màu tím để AI tự lên kịch bản 4 cảnh, tự vẽ ảnh minh họa và ghép phụ đề cho bạn.</div>
+  </div>
+  <!-- KHU VỰC XEM TRƯỚC & TINH CHỈNH VIDEO -->
+  <div class="container">
+    <div class="workspace">
+      <div>
+        <canvas id="agentCanvas" width="720" height="1280" style="display:block;"></canvas>
+        <div id="exportStatus" style="text-align:center; margin-top:10px; color:#fbbf24; font-weight:bold; font-size:14px;">Khung xem trước (Mặc định chuẩn dọc 9:16 TikTok / Shorts)</div>
+        <div class="scene-list" id="sceneList"></div>
+      </div>
+
+      <div class="controls">
+        <div class="group">
+          <h3>🎼 1. Nhạc nền & Giọng đọc lời bình</h3>
+          <label>Nhạc nền không bản quyền (AI tự chọn theo chủ đề):</label>
+          <div class="row" style="margin-bottom: 6px;">
+            <select id="agentMusicSelect" style="flex:1;">
+              <option value="zen">🧘 Nhạc Thiền & Sóng Alpha</option>
+              <option value="piano">🎹 Giai Điệu Piano Sâu Lắng</option>
+              <option value="upbeat">⚡ Nhịp Điệu Sôi Động</option>
+              <option value="none">-- Tắt nhạc nền --</option>
+            </select>
+            <button type="button" id="previewMusicBtn" onclick="togglePreviewMusic()" style="background:#0284c7; color:#fff; border:none; padding:0 12px; border-radius:8px; font-weight:bold; cursor:pointer;">▶️ Nghe</button>
+          </div>
+          <button class="record" id="agentVoiceBtn" type="button">🎤 Ghi âm đọc lời bình theo kịch bản AI</button>
+          <div id="agentVoiceStatus" style="font-size:12px; color:#fbbf24; margin-top:4px;">Chưa có bản ghi âm lời bình</div>
+          <audio id="agentVoicePlayer" playsinline style="display:none;"></audio>
+        </div>
+
+        <div class="group">
+          <h3>✍️ 2. Giao diện Phụ đề & Thương hiệu</h3>
+          <input type="text" id="brandWatermark" placeholder="Tên kênh của bạn (VD: @TrietLyCuocSong)..." oninput="refreshPreview()" style="width:100%; margin-bottom:8px;">
+          <div class="row">
+            <div style="flex:1;">
+              <label>Màu chữ phụ đề:</label>
+              <input type="color" id="subColor" value="#ffffff" onchange="refreshPreview()" style="width:100%; height:36px; cursor:pointer;">
+            </div>
+            <div style="flex:1;">
+              <label>Khung nền phụ đề:</label>
+              <select id="subBgStyle" onchange="refreshPreview()">
+                <option value="box">Nền đen mờ nổi bật</option>
+                <option value="shadow">Chữ bóng đổ tự nhiên</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="group" style="border:none;">
+          <h3>⏱️ 3. Khung hình & Thời lượng</h3>
+          <label><span>Thời gian mỗi phân cảnh:</span> <span id="valSec">4 giây</span></label>
+          <input type="range" id="secPerScene" min="2" max="10" value="4" oninput="document.getElementById('valSec').innerText = this.value + ' giây'">
+          <label style="margin-top:6px;">Tỷ lệ khung hình xuất:</label>
+          <select id="agentRatio" onchange="updateCanvasSize()">
+            <option value="720x1280">9:16 Dọc (TikTok / YouTube Shorts / Reels)</option>
+            <option value="1280x720">16:9 Ngang (YouTube / Facebook Video)</option>
+            <option value="1080x1080">1:1 Vuông (Bài đăng mạng xã hội)</option>
+          </select>
+        </div>
+
+        <button class="primary" id="exportAgentBtn" type="button">🎬 Xuất & Lưu Video Hoàn Chỉnh</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1050px; width: 100%; text-align: center; margin-top: 20px; font-size: 12px; color: #94a3b8; padding-bottom: 30px;">
+    © 2026 CutZen AI Agent Pro. Công cụ tự động hóa sáng tạo nội dung trực tiếp trên trình duyệt.
+  </div>
+
+  <script>
+    // --- 1. HỆ THỐNG ÂM THANH & NHẠC NỀN TỰ ĐỘNG ---
+    window._agentAudio = { ctx: null, dest: null, timer: null, isPlaying: false, voiceNode: null };
+
+    function getAudioSys() {
+      if (!window._agentAudio.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        window._agentAudio.ctx = new AudioCtx();
+        window._agentAudio.dest = window._agentAudio.ctx.createMediaStreamDestination();
+      }
+      if (window._agentAudio.ctx.state === 'suspended') window._agentAudio.ctx.resume();
+      return window._agentAudio;
+    }
+
+    function stopMusic() {
+      if (window._agentAudio.timer) { clearInterval(window._agentAudio.timer); window._agentAudio.timer = null; }
+      window._agentAudio.isPlaying = false;
+      const btn = document.getElementById('previewMusicBtn');
+      if (btn) btn.innerText = '▶️ Nghe';
+    }
+
+    function startMusic(genre, toExport) {
+      stopMusic();
+      if (!genre || genre === 'none') return;
+      const sys = getAudioSys();
+      const ctx = sys.ctx;
+      const scales = {
+        zen: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+        piano: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25],
+        upbeat: [329.63, 392.00, 440.00, 523.25, 587.33, 659.25]
+      };
+      const speeds = { zen: 1600, piano: 850, upbeat: 420 };
+      const notes = scales[genre] || scales.zen;
+      let step = 0;
+
+      function playNote() {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = genre === 'upbeat' ? 'triangle' : 'sine';
+        const freq = notes[step % notes.length] * (step % 4 === 0 ? 0.5 : 1);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+        const dur = (speeds[genre] || 1000) / 1000 * 1.4;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(genre === 'upbeat' ? 0.08 : 0.12, ctx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (toExport) gain.connect(sys.dest);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + dur);
+        step++;
+      }
+      playNote();
+      window._agentAudio.timer = setInterval(playNote, speeds[genre] || 1000);
+    }
+
+    function togglePreviewMusic() {
+      const btn = document.getElementById('previewMusicBtn');
+      if (window._agentAudio.isPlaying) { stopMusic(); return; }
+      const genre = document.getElementById('agentMusicSelect').value;
+      if (genre === 'none') return alert('Vui lòng chọn một thể loại nhạc nền!');
+      startMusic(genre, false);
+      window._agentAudio.isPlaying = true;
+      btn.innerText = '⏹️ Dừng';
+    }
+
+    // --- 2. GHI ÂM LỜI BÌNH ---
+    let vRecorder, vChunks = [];
+    const voiceBtn = document.getElementById('agentVoiceBtn');
+    const voicePlayer = document.getElementById('agentVoicePlayer');
+    voiceBtn.addEventListener('click', async function () {
+      if (vRecorder && vRecorder.state === 'recording') {
+        vRecorder.stop();
+        voiceBtn.innerText = '🎤 Ghi âm đọc lời bình theo kịch bản AI';
+        voiceBtn.style.background = '#e11d48';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } });
+        vChunks = [];
+        vRecorder = new MediaRecorder(stream);
+        vRecorder.ondataavailable = e => { if (e.data.size > 0) vChunks.push(e.data); };
+        vRecorder.onstop = () => {
+          voicePlayer.src = URL.createObjectURL(new Blob(vChunks, { type: 'audio/webm' }));
+          document.getElementById('agentVoiceStatus').innerText = '✅ Đã lưu bản ghi âm lời bình!';
+          stream.getTracks().forEach(t => t.stop());
+        };
+        vRecorder.start();
+        voiceBtn.innerText = '⏹️ Dừng ghi âm';
+        voiceBtn.style.background = '#16a34a';
+        document.getElementById('agentVoiceStatus').innerText = '🔴 Đang thu âm...';
+      } catch (e) { alert('Vui lòng cấp quyền Micro trên trình duyệt.'); }
+    });
+
+    // --- 3. BỘ NÃO AI ĐẠO DIỄN TỰ HÀNH (TỰ VIẾT KỊCH BẢN & TỰ VẼ 4 ẢNH) ---
+    let agentScenes = []; // Mảng chứa { img, text, url }
+
+    async function translateToEn(text) {
+      try {
+        const host = 'https://' + 'api.mymemory.translated.net' + '/get?q=';
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch(host + encodeURIComponent(text) + '&langpair=vi|en', { signal: ctrl.signal });
+        const data = await res.json();
+        if (data && data.responseData && data.responseData.translatedText) return data.responseData.translatedText;
+      } catch (e) {}
+      return text;
+    }
+
+    function generateAiImagePromise(promptEn) {
+      const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
+      const fullPrompt = promptEn + ', cinematic lighting, ultra detailed, photorealistic, 8k resolution, masterpiece';
+      const urls = [
+        baseHost + encodeURIComponent(fullPrompt) + '?width=1024&height=1024&nologo=true&model=flux&seed=' + Math.floor(Math.random() * 999999),
+        baseHost + encodeURIComponent(promptEn) + '?width=768&height=768&nologo=true&model=turbo&seed=' + Math.floor(Math.random() * 999999)
+      ];
+
+      return new Promise(async (resolve, reject) => {
+        for (let url of urls) {
+          try {
+            const img = await new Promise((res, rej) => {
+              const i = new Image();
+              i.crossOrigin = 'anonymous';
+              const t = setTimeout(() => { i.src = ''; rej(); }, 18000);
+              i.onload = () => { clearTimeout(t); i.naturalWidth > 100 ? res(i) : rej(); };
+              i.onerror = () => { clearTimeout(t); rej(); };
+              i.src = url;
+            });
+            return resolve({ img, url });
+          } catch (e) {}
+        }
+        reject(new Error('AI Server Busy'));
+      });
+    }
+
+    async function runAutoDirectorAgent() {
+      const topic = document.getElementById('agentTopic').value.trim();
+      const style = document.getElementById('agentStyle').value;
+      const logEl = document.getElementById('agentLog');
+      const btn = document.getElementById('runAgentBtn');
+
+      if (!topic) return alert('Vui lòng nhập chủ đề để AI bắt đầu làm việc!');
+
+      btn.disabled = true;
+      agentScenes = [];
+      document.getElementById('sceneList').innerHTML = '';
+
+      // Tự động chọn nhạc nền khớp với phong cách
+      document.getElementById('agentMusicSelect').value = style === 'story' ? 'upbeat' : (style === 'motivation' ? 'piano' : 'zen');
+
+      logEl.innerHTML = '🧠 <b>Bước 1/3:</b> AI Đạo diễn đang phân tích chủ đề <i>"' + topic + '"</i> và chia thành 4 phân cảnh kịch bản...';
+      const topicEn = await translateToEn(topic);
+
+      // Tạo 4 phân cảnh kịch bản & câu lệnh vẽ tương ứng
+      const blueprints = {
+        zen: [
+          { sub: topic + ' - Hành trình tìm về sự bình yên', prompt: 'peaceful morning nature landscape, misty mountains, golden sunrise, ' + topicEn },
+          { sub: 'Buông bỏ muộn phiền, lắng nghe nhịp thở hiện tại', prompt: 'calm zen water reflection, lotus flower, soft sunlight, serene atmosphere, ' + topicEn },
+          { sub: 'Tâm tĩnh lặng giữa dòng đời vội vã', prompt: 'quiet forest path with sunbeams through trees, tranquil mood, ' + topicEn },
+          { sub: 'An nhiên tự tại - Hạnh phúc ngay lúc này', prompt: 'stunning sunset over calm ocean horizon, warm peaceful glow, ' + topicEn }
+        ],
+        motivation: [
+          { sub: topic + ' - Bước ngoặt thay đổi cuộc đời', prompt: 'person standing on mountain peak looking at sunrise, epic inspiring view, ' + topicEn },
+          { sub: 'Kỷ luật và kiên trì tạo nên kỳ tích', prompt: 'dramatic dramatic light breaking through dark clouds, determination concept, ' + topicEn },
+          { sub: 'Vượt qua giới hạn của chính mình', prompt: 'modern futuristic city skyline at dawn, ambition and success mood, ' + topicEn },
+          { sub: 'Hành động ngay hôm nay để chạm tới đỉnh cao', prompt: 'golden trophy light rays, triumphant landscape, vibrant colors, ' + topicEn }
+        ],
+        story: [
+          { sub: 'Khám phá điều kỳ diệu về ' + topic, prompt: 'wide angle cinematic establishing shot of ' + topicEn + ', vibrant colors' },
+          { sub: 'Những góc nhìn ít người từng biết đến', prompt: 'close up detailed artistic view of ' + topicEn + ', dramatic lighting' },
+          { sub: 'Khoảnh khắc ấn tượng đầy cảm xúc', prompt: 'magical golden hour scenery related to ' + topicEn + ', breathtaking view' },
+          { sub: 'Lưu giữ trọn vẹn trải nghiệm đáng nhớ', prompt: 'panoramic scenic masterpiece of ' + topicEn + ', starry twilight sky' }
+        ]
+      };
+
+      const plan = blueprints[style] || blueprints.zen;
+
+      for (let i = 0; i < plan.length; i++) {
+        logEl.innerHTML = '🎨 <b>Bước 2/3:</b> AI đang tự vẽ phân cảnh <b>' + (i + 1) + '/4</b>: <i>"' + plan[i].sub + '"</i>...';
+        try {
+          const result = await generateAiImagePromise(plan[i].prompt);
+          agentScenes.push({ img: result.img, text: plan[i].sub, url: result.url });
+          addSceneItemUI(i, result.url, plan[i].sub);
+          if (i === 0) refreshPreview();
+        } catch (err) {
+          logEl.innerHTML += '<br>⚠️ Cảnh ' + (i + 1) + ' máy chủ AI đang bận, tự động bỏ qua...';
+        }
+      }
+
+      if (agentScenes.length > 0) {
+        logEl.innerHTML = '✅ <b>Hoàn tất 3/3!</b> AI đã tự tạo xong <b>' + agentScenes.length + ' phân cảnh</b> kèm phụ đề và chọn sẵn nhạc nền. Bạn có thể sửa lại chữ phụ đề bên dưới hoặc bấm <b>"Xuất & Lưu Video Hoàn Chỉnh"</b> ngay!';
+        refreshPreview();
+      } else {
+        logEl.innerHTML = '❌ Máy chủ vẽ ảnh AI đang quá tải, vui lòng bấm thử lại sau ít giây.';
+      }
+      btn.disabled = false;
+    }
+
+    function addSceneItemUI(index, imgUrl, text) {
+      const list = document.getElementById('sceneList');
+      const div = document.createElement('div');
+      div.className = 'scene-item';
+      div.innerHTML = '<img src="' + imgUrl + '" alt="Cảnh ' + (index + 1) + '">' +
+        '<input type="text" value="' + text.replace(/"/g, '&quot;') + '" oninput="agentScenes[' + index + '].text = this.value; refreshPreview();">';
+      list.appendChild(div);
+    }
+
+    // --- 4. VẼ KHUNG HÌNH CANVAS (NỀN MỜ 9:16 + PHỤ ĐỀ TỰ ĐỘNG XUỐNG DÒNG) ---
+    const canvas = document.getElementById('agentCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function updateCanvasSize() {
+      const [w, h] = document.getElementById('agentRatio').value.split('x').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      refreshPreview();
+    }
+
+    function drawWrappedSubtitle(text, cw, ch) {
+      if (!text || !text.trim()) return;
+      ctx.save();
+      const fontSize = Math.max(24, Math.round(cw * 0.042));
+      ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const maxWidth = cw * 0.86;
+      const words = text.trim().split(' ');
+      const lines = [];
+      let line = '';
+
+      for (let w of words) {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > maxWidth && line !== '') {
+          lines.push(line.trim());
+          line = w + ' ';
+        } else { line = test; }
+      }
+      lines.push(line.trim());
+
+      const lineHeight = fontSize * 1.35;
+      const boxHeight = lines.length * lineHeight + 24;
+      const startY = ch - boxHeight - Math.round(ch * 0.08);
+
+      if (document.getElementById('subBgStyle').value === 'box') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(cw * 0.05, startY, cw * 0.9, boxHeight, 12);
+        } else {
+          ctx.rect(cw * 0.05, startY, cw * 0.9, boxHeight);
+        }
+        ctx.fill();
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 2;
+      }
+
+      ctx.fillStyle = document.getElementById('subColor').value || '#ffffff';
+      ctx.textAlign = 'center';
+      lines.forEach((l, idx) => {
+        ctx.fillText(l, cw / 2, startY + 12 + fontSize + idx * lineHeight);
+      });
+      ctx.restore();
+    }
+
+    function drawSceneFrame(scene, scale = 1.0) {
+      const cw = canvas.width, ch = canvas.height;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (scene && scene.img) {
+        // Lớp nền mờ chuyên nghiệp
+        ctx.save();
+        ctx.filter = 'blur(24px) brightness(60%)';
+        const bgRatio = Math.max(cw / scene.img.width, ch / scene.img.height) * 1.15;
+        ctx.drawImage(scene.img, (cw - scene.img.width * bgRatio) / 2, (ch - scene.img.height * bgRatio) / 2, scene.img.width * bgRatio, scene.img.height * bgRatio);
+        ctx.restore();
+
+        // Lớp ảnh chính sắc nét chuyển động nhẹ
+        ctx.save();
+        const fgRatio = Math.min(cw / scene.img.width, ch / scene.img.height) * scale;
+        const fw = scene.img.width * fgRatio, fh = scene.img.height * fgRatio;
+        ctx.drawImage(scene.img, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
+        ctx.restore();
+
+        drawWrappedSubtitle(scene.text, cw, ch);
+      }
+
+      // Vẽ tên thương hiệu góc trên
+      const brand = document.getElementById('brandWatermark').value.trim();
+      if (brand) {
+        ctx.save();
+        const bSize = Math.max(18, Math.round(cw * 0.03));
+        ctx.font = 'bold ' + bSize + 'px sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'center';
+        ctx.fillText(brand, cw / 2, Math.round(ch * 0.05) + bSize);
+        ctx.restore();
+      }
+    }
+
+    function refreshPreview() {
+      drawSceneFrame(agentScenes[0] || null, 1.0);
+    }
+
+    // --- 5. XUẤT VIDEO HOÀN CHỈNH ---
+    document.getElementById('exportAgentBtn').addEventListener('click', async function () {
+      if (!agentScenes.length) return alert('Hãy bấm "Kích Hoạt AI Tự Làm Video" trước khi xuất!');
+      stopMusic();
+      const btn = document.getElementById('exportAgentBtn');
+      const status = document.getElementById('exportStatus');
+      btn.disabled = true;
+
+      const secPerScene = parseInt(document.getElementById('secPerScene').value, 10);
+      const totalDur = agentScenes.length * secPerScene;
+      const sys = getAudioSys();
+
+      const genre = document.getElementById('agentMusicSelect').value;
+      if (genre !== 'none') startMusic(genre, true);
+
+      if (voicePlayer.src) {
+        if (!window._agentAudio.voiceNode) {
+          const src = sys.ctx.createMediaElementSource(voicePlayer);
+          src.connect(sys.ctx.destination);
+          src.connect(sys.dest);
+          window._agentAudio.voiceNode = src;
+        }
+        voicePlayer.currentTime = 0;
+        voicePlayer.play();
+      }
+
+      const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...sys.dest.stream.getAudioTracks()]);
+      const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stopMusic();
+        if (voicePlayer.src) voicePlayer.pause();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = 'CutZen_AI_Agent_' + Date.now() + '.' + (mime.includes('mp4') ? 'mp4' : 'webm');
+        a.click();
+        status.innerText = '🎉 Xuất video AI hoàn tất! Đã lưu vào máy.';
+        btn.disabled = false;
+      };
+
+      recorder.start();
+      const startT = performance.now();
+
+      function renderLoop(now) {
+        const elapsed = (now - startT) / 1000;
+        if (elapsed >= totalDur) {
+          if (recorder.state === 'recording') recorder.stop();
+          return;
+        }
+        const idx = Math.min(agentScenes.length - 1, Math.floor(elapsed / secPerScene));
+        const progress = (elapsed % secPerScene) / secPerScene;
+        const scale = 1.0 + progress * 0.12;
+
+        drawSceneFrame(agentScenes[idx], scale);
+        status.innerText = '⏳ Đang kết xuất video tự động: ' + Math.round((elapsed / totalDur) * 100) + '%';
+        requestAnimationFrame(renderLoop);
+      }
+      requestAnimationFrame(renderLoop);
+    });
+  </script>
+</body>
+</html>
 
