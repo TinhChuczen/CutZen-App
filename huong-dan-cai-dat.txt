@@ -80,4 +80,3 @@ LƯU Ý KỸ THUẬT QUAN TRỌNG KHI VẬN HÀNH
 - Giữ nguyên màn hình khi xuất: Khi bấm xuất video, người dùng cần giữ tab 
   trình duyệt mở sáng màn hình để tốc độ khung hình (FPS) đạt mức mượt nhất.
 ========================================================================
-
