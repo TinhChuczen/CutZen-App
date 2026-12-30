@@ -1,1 +1,83 @@
+========================================================================
+HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG MÃ NGUỒN CUTZEN STUDIO (PHIÊN BẢN THƯƠNG MẠI)
+========================================================================
+
+Cảm ơn bạn đã sở hữu bộ mã nguồn công cụ chỉnh sửa video & ghép ảnh AI trực 
+tuyến. Bộ mã nguồn được viết thuần bằng HTML5, CSS3 và JavaScript (Web Audio API 
+& Canvas), không cần cơ sở dữ liệu (Database), không tốn phí duy trì máy chủ 
+và hoạt động mượt mà trên cả máy tính lẫn điện thoại.
+
+------------------------------------------------------------------------
+PHẦN 1: CẤU HÌNH THÔNG TIN CÁ NHÂN TRƯỚC KHI ĐƯA LÊN MẠNG
+------------------------------------------------------------------------
+Bạn mở tệp "index.html" bằng phần mềm chỉnh sửa văn bản bất kỳ (như Notepad, 
+Notepad++, hoặc VS Code), nhấn tổ hợp phím Ctrl + F để tìm và thay thế các 
+thông tin mẫu sau bằng thông tin thật của bạn:
+
+1. Đổi tên thương hiệu (Tùy chọn):
+   - Tìm chữ "CutZen Studio" và đổi thành tên website/thương hiệu của bạn.
+
+2. Đổi thông tin nhận Ủng hộ (Donate) ở cuối trang:
+   - Tìm "[TEN_NGAN_HANG]"       -> Thay bằng tên ngân hàng của bạn (VD: Vietcombank)
+   - Tìm "[SO_TAI_KHOAN]"        -> Thay bằng số tài khoản ngân hàng của bạn
+   - Tìm "[TEN_CHU_TAI_KHOAN]"   -> Thay bằng họ tên chủ tài khoản in hoa
+   - Tìm "[EMAIL_PAYPAL_CUA_BAN]" -> Thay bằng email tài khoản PayPal của bạn
+
+3. Gắn mã kiếm tiền (Google AdSense / Tiếp thị liên kết - Tùy chọn):
+   - Bạn có thể chèn thẻ <script> của Google AdSense vào ngay trước thẻ </head>
+   - Hoặc chèn các nút/banner tiếp thị liên kết vào khu vực bên trên phần chân 
+     trang (class="footer").
+
+------------------------------------------------------------------------
+PHẦN 2: CÁCH ĐƯA TRANG WEB LÊN MẠNG (MIỄN PHÍ HOẶC HOSTING RIÊNG)
+------------------------------------------------------------------------
+Cách 1: Đưa lên GitHub Pages (Miễn phí 100%, không giới hạn băng thông)
+  - Bước 1: Đăng nhập tài khoản GitHub (github.com) và tạo một kho lưu trữ 
+    (Repository) mới ở chế độ Công khai (Public).
+  - Bước 2: Tải tệp "index.html" đã chỉnh sửa lên kho lưu trữ này.
+  - Bước 3: Vào mục Settings -> Pages -> Tại mục Branch chọn "main" rồi bấm Save.
+  - Bước 4: Đợi 1-2 phút, hệ thống sẽ cấp cho bạn một đường link trang web hoạt 
+    động ngay lập tức.
+
+Cách 2: Đưa lên Hosting có tên miền riêng (.com, .vn...)
+  - Đăng nhập vào trình quản lý tệp (File Manager) của Hosting.
+  - Mở thư mục gốc của website (thường là "public_html").
+  - Tải tệp "index.html" vào thư mục này là trang web sẽ hoạt động ngay.
+
+------------------------------------------------------------------------
+PHẦN 3: HƯỚNG DẪN SỬ DỤNG CÁC TÍNH NĂNG TRÊN TRANG WEB
+------------------------------------------------------------------------
+1. Chế độ 1: Sửa Video Có Sẵn
+   - Tải video từ máy tính hoặc điện thoại lên trình duyệt.
+   - Cắt đoạn: Nhập mốc thời gian Bắt đầu/Kết thúc hoặc bấm nút "Lấy mốc 
+     đang phát" khi đang xem thử video.
+   - Chỉnh màu: Kéo các thanh trượt Độ sáng, Độ sắc nét, Độ tươi màu.
+   - Chèn chữ/Watermark: Nhập tên kênh hoặc tiêu đề, chọn vị trí và màu chữ 
+     để đóng dấu bản quyền lên video xuất ra.
+   - Âm thanh & Lồng tiếng: Điều chỉnh âm lượng, tốc độ/tông giọng, chọn chế độ 
+     lọc hơi thở ở góc dưới bên phải màn hình, hoặc bấm ghi âm trực tiếp qua Micro.
+   - Bấm "Xuất & Lưu Video Hoàn Chỉnh" và giữ nguyên màn hình cho đến khi tải xong.
+
+2. Chế độ 2: Ghép Ảnh Động + Nhạc + AI Vẽ Ảnh
+   - Tạo ảnh AI miễn phí: Gõ mô tả bằng tiếng Việt vào ô tạo ảnh AI bên trên 
+     và bấm "Tạo ảnh". Ảnh tạo xong sẽ tự động thêm vào danh sách ghép video.
+   - Chọn ảnh & Nhạc nền: Tải nhiều ảnh từ máy lên, chọn tệp nhạc MP3 có sẵn 
+     hoặc chọn trực tiếp 1 trong 3 giai điệu không bản quyền tích hợp sẵn trên web.
+   - Nền mờ chuyên nghiệp 9:16: Khi xuất video dọc cho TikTok/YouTube Shorts, 
+     chọn chế độ "Nền mờ chuyên nghiệp" để giữ trọn khung hình ảnh mà không bị 
+     viền đen hai đầu.
+   - Chèn nhân vật & Tiêu đề: Có thể đè thêm 1 ảnh nhân vật tách nền (PNG) 
+     và viết chữ tiêu đề hiển thị xuyên suốt video.
+
+------------------------------------------------------------------------
+LƯU Ý KỸ THUẬT QUAN TRỌNG KHI VẬN HÀNH
+------------------------------------------------------------------------
+- Bảo mật tuyệt đối: Toàn bộ quá trình cắt ghép video diễn ra trực tiếp bằng 
+  sức mạnh trình duyệt của người dùng, không tải tệp lên máy chủ nên không 
+  tốn dung lượng lưu trữ của chủ website.
+- Quyền Micro: Nếu chạy trên tên miền riêng, website bắt buộc phải có chứng chỉ 
+  bảo mật HTTPS (ổ khóa xanh) thì trình duyệt mới cho phép sử dụng Micro ghi âm.
+- Giữ nguyên màn hình khi xuất: Khi bấm xuất video, người dùng cần giữ tab 
+  trình duyệt mở sáng màn hình để tốc độ khung hình (FPS) đạt mức mượt nhất.
+========================================================================
 
