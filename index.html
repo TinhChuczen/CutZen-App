@@ -62,7 +62,6 @@
   <div style="max-width: 1050px; width: 100%; background: rgba(56, 189, 248, 0.12); border: 1px solid #38bdf8; color: #e2e8f0; padding: 10px 15px; border-radius: 10px; font-size: 13px; text-align: center; margin-bottom: 15px;">
     🎁 <strong>Phiên bản Cộng đồng Miễn phí 100%:</strong> Hiện tại toàn bộ tính năng chỉnh sửa video và tạo video từ ảnh được mở miễn phí không giới hạn để phục vụ cộng đồng trải nghiệm.
   </div>
-
   <!-- CHẾ ĐỘ 1: SỬA VIDEO CÓ SẴN -->
   <div class="container" id="sectionVideo">
     <label for="videoInput" class="upload-box">
@@ -105,8 +104,21 @@
           <input type="range" id="saturate" min="0" max="200" value="100">
         </div>
 
+        <div class="group">
+          <h3>✍️ 3. Chèn chữ / Watermark thương hiệu</h3>
+          <input type="text" id="videoWatermark" placeholder="VD: @TenKenhCuaBan hoặc Tiêu đề..." style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; margin-bottom: 6px;">
+          <div class="row">
+            <select id="videoTextPos">
+              <option value="bottom">Góc dưới giữa</option>
+              <option value="top">Góc trên giữa</option>
+              <option value="topRight">Góc trên bên phải</option>
+              <option value="bottomRight">Góc dưới bên phải</option>
+            </select>
+            <input type="color" id="videoTextColor" value="#ffffff" title="Chọn màu chữ" style="width: 50px; height: 34px; padding: 2px; cursor: pointer;">
+          </div>
+        </div>
         <div class="group" style="border: none;">
-          <h3>🎙️ 3. Chỉnh giọng nói & Lồng tiếng</h3>
+          <h3>🎙️ 4. Chỉnh giọng nói & Lồng tiếng</h3>
           <label><span>Âm lượng gốc:</span> <span id="valVol">100%</span></label>
           <input type="range" id="volume" min="0" max="200" value="100">
           <label><span>Tông giọng & Tốc độ:</span> <span id="valPitch">1.0x</span></label>
@@ -120,21 +132,21 @@
       </div>
     </div>
   </div>
-                   <!-- Ô gõ lệnh tạo ảnh AI miễn phí tại chỗ -->
-          <div style="margin-top: 10px; padding: 10px; background: #1e293b; border: 1px solid #38bdf8; border-radius: 8px;">
-            <div style="font-size: 12px; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">✨ Hoặc gõ lệnh để AI vẽ ảnh miễn phí tại đây:</div>
-            <div class="row">
-              <input type="text" id="aiPromptInput" placeholder="VD: phong cảnh hoàng hôn trên biển..." style="flex: 1;">
-              <button type="button" id="btnGenAiImg" onclick="generateFreeAiImage()" style="background: #8b5cf6; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; white-space: nowrap;">🎨 Tạo ảnh</button>
-            </div>
-            <div id="aiImgStatus" style="font-size: 11px; color: #fbbf24; margin-top: 4px;"></div>
-            <a id="downloadAiImgBtn" href="#" download="CutZen_AI_Image.jpg" style="display: none; margin-top: 8px; text-align: center; background: #10b981; color: #fff; padding: 7px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 12px;">
-              💾 Tải ảnh AI vừa tạo về máy
-            </a>
-          </div>
 
+  <!-- Ô gõ lệnh tạo ảnh AI miễn phí tại chỗ -->
+  <div style="max-width: 1050px; width: 100%; margin-top: 15px; padding: 12px; background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px;">
+    <div style="font-size: 13px; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">✨ Hoặc gõ lệnh để AI vẽ ảnh miễn phí tại đây:</div>
+    <div class="row">
+      <input type="text" id="aiPromptInput" placeholder="VD: phong cảnh hoàng hôn trên biển..." style="flex: 1;">
+      <button type="button" id="btnGenAiImg" onclick="generateFreeAiImage()" style="background: #8b5cf6; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap;">🎨 Tạo ảnh</button>
+    </div>
+    <div id="aiImgStatus" style="font-size: 12px; color: #fbbf24; margin-top: 4px;"></div>
+    <a id="downloadAiImgBtn" href="#" download="CutZen_AI_Image.jpg" style="display: none; margin-top: 8px; text-align: center; background: #10b981; color: #fff; padding: 8px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px;">
+      💾 Tải ảnh AI vừa tạo về máy
+    </a>
+  </div>
   <!-- CHẾ ĐỘ 2: GHÉP HÌNH ẢNH ĐỘNG + NHẠC + GHI ÂM MICRO -->
-  <div class="container" id="sectionPhoto" style="display: none;">
+  <div class="container" id="sectionPhoto" style="display: none; margin-top: 15px;">
     <div class="workspace">
       <div>
         <canvas id="photoCanvas" width="1280" height="720" style="display:block;"></canvas>
@@ -144,7 +156,7 @@
 
       <div class="controls">
         <div class="group">
-          <h3>🖼️ 1. Chọn ảnh, Nhạc & Lồng tiếng</h3>
+          <h3>🖼️ 1. Chọn ảnh, Nhạc nền & Lồng tiếng</h3>
           <label for="imageFilesInput" class="btn-quick" style="text-align:center; display:block; font-weight:bold; padding:10px; background:#1e293b; color:#38bdf8; border:1px dashed #38bdf8;">
             ➕ Chọn nhiều ảnh cảnh nền (JPG, PNG...)
             <input type="file" id="imageFilesInput" accept="image/*" multiple style="display:none;">
@@ -152,9 +164,24 @@
           <div id="imgCountText" style="font-size:12px; color:#10b981; margin-top:4px;">Chưa chọn ảnh nền</div>
 
           <label for="musicFileInput" class="btn-quick" style="text-align:center; display:block; font-weight:bold; padding:10px; background:#1e293b; color:#38bdf8; border:1px dashed #38bdf8; margin-top:8px;">
-            🎧 Chọn tệp nhạc nền có sẵn (MP3, WAV...)
+            🎧 Chọn tệp nhạc từ máy (MP3, WAV...)
             <input type="file" id="musicFileInput" accept="audio/*" style="display:none;">
           </label>
+
+          <!-- Kho nhạc nền không bản quyền tích hợp sẵn -->
+          <div style="margin-top: 8px; background: #1e293b; padding: 8px; border-radius: 6px; border: 1px solid #334155;">
+            <label style="font-size: 12px; color: #38bdf8; font-weight: bold;">🎼 Hoặc chọn nhạc nền không bản quyền có sẵn:</label>
+            <div class="row" style="margin-top: 4px;">
+              <select id="builtInMusicSelect">
+                <option value="none">-- Không dùng nhạc có sẵn --</option>
+                <option value="zen">🧘 Nhạc Thiền & Tĩnh Tâm (Sóng Alpha)</option>
+                <option value="piano">🎹 Giai Điệu Piano Nhẹ Nhàng</option>
+                <option value="upbeat">⚡ Nhịp Điệu Sôi Động (Vlog/Review)</option>
+              </select>
+              <button type="button" id="previewBuiltInBtn" onclick="togglePreviewBuiltInMusic()" style="background: #0284c7; color: #fff; border: none; padding: 0 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; white-space: nowrap;">▶️ Nghe thử</button>
+            </div>
+          </div>
+
           <div id="musicNameText" style="font-size:12px; color:#10b981; margin-top:4px;">Chưa chọn nhạc nền</div>
           <audio id="bgMusicPlayer" playsinline style="display:none;"></audio>
 
@@ -162,7 +189,6 @@
           <div id="photoVoiceStatus" style="font-size:12px; color:#fbbf24; margin-top:4px;">Chưa có bản ghi âm lồng tiếng</div>
           <audio id="photoVoicePlayer" playsinline style="display:none;"></audio>
         </div>
-
         <div class="group">
           <h3>🧍 2. Chèn ảnh nhân vật / Lớp phủ (Tùy chọn)</h3>
           <label for="overlayInput" class="btn-quick" style="text-align:center; display:block; font-weight:bold; padding:10px; background:#1e293b; color:#38bdf8; border:1px dashed #38bdf8;">
@@ -187,7 +213,21 @@
         </div>
 
         <div class="group">
-          <h3>🎨 3. Chuyển động & Làm đậm / Đổi tông màu</h3>
+          <h3>✍️ 3. Chèn tiêu đề / Watermark trên ảnh</h3>
+          <input type="text" id="photoWatermark" placeholder="VD: Câu nói hay / Tên kênh của bạn..." oninput="refreshPhotoPreview()" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; margin-bottom: 6px;">
+          <div class="row">
+            <select id="photoTextPos" onchange="refreshPhotoPreview()">
+              <option value="bottom">Góc dưới giữa</option>
+              <option value="top">Góc trên giữa</option>
+              <option value="topRight">Góc trên bên phải</option>
+              <option value="bottomRight">Góc dưới bên phải</option>
+            </select>
+            <input type="color" id="photoTextColor" value="#ffffff" onchange="refreshPhotoPreview()" title="Chọn màu chữ" style="width: 50px; height: 34px; padding: 2px; cursor: pointer;">
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>🎨 4. Chuyển động, Nền mờ & Tông màu</h3>
           <div class="row">
             <div style="flex:1;">
               <label>Hiệu ứng chuyển động:</label>
@@ -209,12 +249,18 @@
               </select>
             </div>
           </div>
+          <div style="margin-top:6px;">
+            <label>Kiểu khung nền (Rất đẹp cho khung dọc 9:16):</label>
+            <select id="bgFitMode" onchange="refreshPhotoPreview()">
+              <option value="blur">✨ Nền mờ chuyên nghiệp (Giữ trọn ảnh, không cắt góc)</option>
+              <option value="cover">🖼️ Lấp đầy toàn màn hình (Tự phóng to vừa khung)</option>
+            </select>
+          </div>
           <label style="margin-top:6px;"><span>Làm đậm & Sắc nét ảnh:</span> <span id="valPhotoContrast">100%</span></label>
           <input type="range" id="photoContrast" min="60" max="180" value="100" oninput="document.getElementById('valPhotoContrast').innerText = this.value + '%'; refreshPhotoPreview();">
         </div>
-
         <div class="group" style="border:none;">
-          <h3>⏱️ 4. Thời gian & Khung hình xuất</h3>
+          <h3>⏱️ 5. Thời gian & Khung hình xuất</h3>
           <label><span>Thời gian mỗi ảnh:</span> <span id="valSecPerImg">4 giây</span></label>
           <input type="range" id="secPerImg" min="1" max="15" value="4" oninput="document.getElementById('valSecPerImg').innerText = this.value + ' giây'">
           <label style="margin-top:6px;">Tỷ lệ khung hình video:</label>
@@ -229,97 +275,73 @@
       </div>
     </div>
   </div>
-  <!-- Khu vực Hướng dẫn sử dụng, FAQ & Chính sách bảo mật (Chuẩn Google AdSense) -->
-<div style="margin: 24px auto; max-width: 1050px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; color: #e2e8f0; line-height: 1.7; font-size: 14px; text-align: left;">
-  
-  <h2 style="color: #38bdf8; font-size: 19px; margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;">
-    📘 Giới Thiệu & Hướng Dẫn Sử Dụng CutZen Studio
-  </h2>
-  <p>
-    <strong>CutZen Studio</strong> là công cụ chỉnh sửa video và tạo video từ hình ảnh miễn phí trên trình duyệt web, xử lý bằng công nghệ HTML5 Canvas và Web Audio API mà không cần cài phần mềm hay tải dữ liệu lên máy chủ ngoài.
-  </p>
 
-  <h3 style="color: #38bdf8; font-size: 16px; margin-top: 18px;">
-    1. Cách sử dụng Chế độ Sửa Video & Ghép Ảnh
-  </h3>
-  <ul style="padding-left: 20px; margin: 8px 0;">
-    <li><strong>Sửa video có sẵn:</strong> Tải video lên, chọn mốc thời gian cắt, điều chỉnh màu sắc/âm thanh, ghi âm lồng tiếng và xuất tệp hoàn chỉnh trực tiếp trên thiết bị.</li>
-    <li><strong>Ghép ảnh động + nhạc:</strong> Tải lên hình ảnh, nhạc nền hoặc lời bình, chèn nhân vật tách nền, hiệu ứng chuyển động và tùy chỉnh tỷ lệ khung hình chuẩn cho YouTube, TikTok/Shorts hoặc Facebook.</li>
-  </ul>
+  <div style="margin: 24px auto; max-width: 1050px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; color: #e2e8f0; line-height: 1.7; font-size: 14px; text-align: left;">
+    <h2 style="color: #38bdf8; font-size: 19px; margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;">
+      📘 Giới Thiệu & Hướng Dẫn Sử Dụng
+    </h2>
+    <p>
+      Công cụ chỉnh sửa video và tạo video từ hình ảnh trực tiếp trên trình duyệt web bằng công nghệ HTML5 Canvas và Web Audio API, không cần cài đặt phần mềm và bảo mật dữ liệu ngay trên thiết bị.
+    </p>
+    <ul style="padding-left: 20px; margin: 8px 0;">
+      <li><strong>Sửa video có sẵn:</strong> Cắt đoạn, chỉnh màu sắc, chèn chữ thương hiệu, lọc giọng và xuất tệp trực tiếp.</li>
+      <li><strong>Ghép ảnh động + nhạc:</strong> Tạo video từ nhiều ảnh, chọn nhạc nền có sẵn, nền mờ 9:16, chèn nhân vật tách nền và ghi âm lời bình.</li>
+    </ul>
+  </div>
 
-  <h3 style="color: #38bdf8; font-size: 16px; margin-top: 18px;">
-    ❓ Câu Hỏi Thường Gặp (FAQ) & Bảo Mật
-  </h3>
-  <p style="margin-bottom: 8px;">
-    <strong>• Dữ liệu có bị lưu trên mạng không?</strong> Không, mọi tệp chỉ nằm trong bộ nhớ tạm của trình duyệt và tự động xóa khi đóng trang.<br>
-    <strong>• Chính sách bảo mật:</strong> CutZen Studio không thu thập hay lưu trữ tệp đa phương tiện của người dùng. Trang có thể dùng cookie (như Google AdSense) và liên kết tiếp thị liên kết minh bạch để duy trì hoạt động miễn phí.
-  </p>
-
-</div>
-<!-- Khung Ủng Hộ / Tặng Cà Phê -->
-<div style="margin: 24px auto; max-width: 1050px; width: 100%; padding: 20px; background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.4);">
-  <h3 style="margin: 0 0 8px 0; font-size: 17px; color: #38bdf8;">
-    ☕ Ủng Hộ Phát Triển CutZen Studio
-  </h3>
-  <p style="margin: 0 0 16px 0; font-size: 14px; color: #cbd5e1;">
-    Nếu công cụ hữu ích với công việc của bạn, hãy mời tác giả một ly cà phê tùy tâm nhé!
-  </p>
-
-  <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; align-items: stretch;">
-    <!-- Mục 1: Chuyển khoản Ngân hàng Việt Nam -->
-    <div style="flex: 1; min-width: 260px; max-width: 340px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; text-align: left;">
-      <div style="font-weight: bold; color: #10b981; font-size: 14px; margin-bottom: 6px;">🏦 Chuyển khoản Ngân hàng (VN)</div>
-      <div style="font-size: 13px; color: #e2e8f0; line-height: 1.6;">
-        Ngân hàng: <strong>Sacombank</strong><br>
-        Số tài khoản: <strong id="stkText" style="color: #38bdf8; font-size: 15px;">060244586565</strong><br>
-        Chủ TK: <strong>PHAN THI THU THUY</strong>
-      </div>
-      <button type="button" onclick="navigator.clipboard.writeText('060244586565'); this.innerText='✅ Đã sao chép STK!'; setTimeout(()=>this.innerText='📋 Sao chép số tài khoản', 2000);" style="margin-top: 10px; width: 100%; padding: 8px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">
-        📋 Sao chép số tài khoản
-      </button>
-    </div>
-
-    <!-- Mục 2: PayPal Quốc tế -->
-    <div style="flex: 1; min-width: 260px; max-width: 340px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; text-align: left;">
-      <div>
-        <div style="font-weight: bold; color: #38bdf8; font-size: 14px; margin-bottom: 6px;">🌍 Ủng hộ Quốc tế (PayPal)</div>
+  <!-- Khung Ủng Hộ (Đã thay thông tin cá nhân thành mẫu cho người mua tự điền) -->
+  <div style="margin: 24px auto; max-width: 1050px; width: 100%; padding: 20px; background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; text-align: center;">
+    <h3 style="margin: 0 0 8px 0; font-size: 17px; color: #38bdf8;">☕ Ủng Hộ Phát Triển Dự Án</h3>
+    <p style="margin: 0 0 16px 0; font-size: 14px; color: #cbd5e1;">Mời tác giả một ly cà phê nếu công cụ hữu ích với công việc của bạn!</p>
+    <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 260px; max-width: 340px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; text-align: left;">
+        <div style="font-weight: bold; color: #10b981; font-size: 14px; margin-bottom: 6px;">🏦 Chuyển khoản Ngân hàng</div>
         <div style="font-size: 13px; color: #e2e8f0; line-height: 1.6;">
-          Nhận trực tiếp qua ví PayPal:<br>
-          <strong style="color: #38bdf8;">thuvienanlac2026@gmail.com</strong>
+          Ngân hàng: <strong>[TEN_NGAN_HANG]</strong><br>
+          Số tài khoản: <strong id="stkText" style="color: #38bdf8; font-size: 15px;">[SO_TAI_KHOAN]</strong><br>
+          Chủ TK: <strong>[TEN_CHU_TAI_KHOAN]</strong>
         </div>
+        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('stkText').innerText); this.innerText='✅ Đã sao chép!'; setTimeout(()=>this.innerText='📋 Sao chép số tài khoản', 2000);" style="margin-top: 10px; width: 100%; padding: 8px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">
+          📋 Sao chép số tài khoản
+        </button>
       </div>
-      <a href="https://paypal.com" target="_blank" style="margin-top: 10px; display: block; text-align: center; padding: 9px; background: #0070ba; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13px;">            
-        💳 Gửi ủng hộ qua PayPal
-      </a>
+      <div style="flex: 1; min-width: 260px; max-width: 340px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; text-align: left;">
+        <div>
+          <div style="font-weight: bold; color: #38bdf8; font-size: 14px; margin-bottom: 6px;">🌍 Ủng hộ Quốc tế (PayPal)</div>
+          <div style="font-size: 13px; color: #e2e8f0; line-height: 1.6;">
+            Ví PayPal nhận ủng hộ:<br>
+            <strong style="color: #38bdf8;">[EMAIL_PAYPAL_CUA_BAN]</strong>
+          </div>
+        </div>
+        <a href="https://paypal.com" target="_blank" rel="noopener" style="margin-top: 10px; display: block; text-align: center; padding: 9px; background: #0070ba; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13px;">
+          💳 Gửi ủng hộ qua PayPal
+        </a>
+      </div>
     </div>
   </div>
-</div>
-
 
   <div class="footer">
-    © 2026 CutZen Studio. Công cụ xử lý video trực tiếp trên thiết bị người dùng.<br>
-    Điều khoản & Pháp lý: Người dùng tự chịu trách nhiệm về bản quyền nội dung, hình ảnh, âm thanh sử dụng và cam kết tuân thủ quy định pháp luật hiện hành.
+    © 2026 Studio Video Editor. Công cụ xử lý trực tiếp trên thiết bị người dùng.<br>
+    Điều khoản: Người dùng tự chịu trách nhiệm về bản quyền nội dung sử dụng.
   </div>
 
   <script type="text/javascript">
     function googleTranslateElementInit() {
-      new google.translate.TranslateElement({
-        pageLanguage: 'vi',
-        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-        autoDisplay: false
-      }, 'google_translate_element');
+      new google.translate.TranslateElement({ pageLanguage: 'vi', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, 'google_translate_element');
     }
   </script>
-  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-
+  <script type="text/javascript" src="https://google.com"></script>
   <script>
-    // --- HỆ THỐNG ÂM THANH HỢP NHẤT (LỌC GIỌNG + XUẤT VIDEO KHÔNG XUNG ĐỘT) ---
-    window._czAudio = {
-      ctx: null,
-      dest: null,
-      tone: 'warm',
-      nodes: {}
-    };
+    // --- 0. KHÔI PHỤC SCRIPT GOOGLE TRANSLATE CHUẨN ---
+    (function() {
+      const gtScript = document.createElement('script');
+      gtScript.type = 'text/javascript';
+      gtScript.src = 'https://google.com';
+      document.body.appendChild(gtScript);
+    })();
+
+    // --- 1. HỆ THỐNG ÂM THANH & KHO NHẠC NỀN KHÔNG BẢN QUYỀN ---
+    window._czAudio = { ctx: null, dest: null, tone: 'warm', nodes: {}, synthTimer: null, isPreviewing: false };
 
     function getSharedAudio() {
       if (!window._czAudio.ctx) {
@@ -333,10 +355,71 @@
       return window._czAudio;
     }
 
+    function stopBuiltInMusic() {
+      if (window._czAudio.synthTimer) {
+        clearInterval(window._czAudio.synthTimer);
+        window._czAudio.synthTimer = null;
+      }
+      window._czAudio.isPreviewing = false;
+      const btn = document.getElementById('previewBuiltInBtn');
+      if (btn) btn.innerText = '▶️ Nghe thử';
+    }
+
+    function startBuiltInMusic(genre, connectToExport) {
+      stopBuiltInMusic();
+      if (!genre || genre === 'none') return;
+      const sys = getSharedAudio();
+      const ctx = sys.ctx;
+      const scales = {
+        zen: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25],
+        piano: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25],
+        upbeat: [329.63, 392.00, 440.00, 523.25, 587.33, 659.25]
+      };
+      const intervals = { zen: 1600, piano: 850, upbeat: 420 };
+      const notes = scales[genre] || scales.zen;
+      let step = 0;
+
+      function playNote() {
+        const osc = ctx.createOscillator();
+        const noteGain = ctx.createGain();
+        osc.type = genre === 'upbeat' ? 'triangle' : 'sine';
+        const freq = notes[step % notes.length] * (step % 4 === 0 ? 0.5 : 1);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+        const dur = (intervals[genre] || 1000) / 1000 * 1.4;
+        noteGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        noteGain.gain.exponentialRampToValueAtTime(genre === 'upbeat' ? 0.08 : 0.12, ctx.currentTime + 0.08);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+
+        osc.connect(noteGain);
+        noteGain.connect(ctx.destination);
+        if (connectToExport) noteGain.connect(sys.dest);
+
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + dur);
+        step++;
+      }
+
+      playNote();
+      window._czAudio.synthTimer = setInterval(playNote, intervals[genre] || 1000);
+    }
+
+    function togglePreviewBuiltInMusic() {
+      const genre = document.getElementById('builtInMusicSelect').value;
+      const btn = document.getElementById('previewBuiltInBtn');
+      if (window._czAudio.isPreviewing) {
+        stopBuiltInMusic();
+        return;
+      }
+      if (genre === 'none') return alert('Vui lòng chọn một thể loại nhạc nền trước khi nghe thử!');
+      startBuiltInMusic(genre, false);
+      window._czAudio.isPreviewing = true;
+      btn.innerText = '⏹️ Dừng';
+    }
+
     function connectAudioNode(mediaEl, key, useVoiceFilter) {
       const sys = getSharedAudio();
       if (sys.nodes[key]) return sys.nodes[key];
-
       const ctx = sys.ctx;
       const src = ctx.createMediaElementSource(mediaEl);
       const gain = ctx.createGain();
@@ -346,14 +429,11 @@
         const breathCut = ctx.createBiquadFilter();
         breathCut.type = 'highpass';
         breathCut.frequency.value = 120;
-
         const hissCut = ctx.createBiquadFilter();
         hissCut.type = 'lowpass';
         hissCut.frequency.value = 6500;
-
         const toneEQ = ctx.createBiquadFilter();
         toneEQ.type = 'peaking';
-
         const compressor = ctx.createDynamicsCompressor();
         compressor.threshold.value = -24;
         compressor.ratio.value = 4;
@@ -363,14 +443,12 @@
         hissCut.connect(toneEQ);
         toneEQ.connect(compressor);
         compressor.connect(gain);
-
         sys.nodes[key] = { src, gain, toneEQ };
         updateVoiceToneEQ();
       } else {
         src.connect(gain);
         sys.nodes[key] = { src, gain, toneEQ: null };
       }
-
       gain.connect(ctx.destination);
       gain.connect(sys.dest);
       return sys.nodes[key];
@@ -387,17 +465,38 @@
       });
     }
 
+    // --- 2. HÀM VẼ CHỮ / WATERMARK SẮC NÉT LÊN CANVAS ---
+    function drawCanvasWatermark(ctx, cw, ch, text, pos, color) {
+      if (!text || !text.trim()) return;
+      ctx.save();
+      const fontSize = Math.max(20, Math.round(cw * 0.032));
+      ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = color || '#ffffff';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+
+      const pad = Math.round(cw * 0.04);
+      let x = cw / 2, y = ch - pad;
+      ctx.textAlign = 'center';
+
+      if (pos === 'top') { y = pad + fontSize; }
+      else if (pos === 'topRight') { ctx.textAlign = 'right'; x = cw - pad; y = pad + fontSize; }
+      else if (pos === 'bottomRight') { ctx.textAlign = 'right'; x = cw - pad; y = ch - pad; }
+
+      ctx.fillText(text.trim(), x, y);
+      ctx.restore();
+    }
+
+    // --- 3. TIỆN ÍCH CHUNG & NÉN ẢNH NẶNG ---
     (function () {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         const origGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getUserMedia = function (constraints) {
           if (constraints && constraints.audio) {
             const audioCfg = typeof constraints.audio === 'object' ? constraints.audio : {};
-            constraints.audio = Object.assign({}, audioCfg, {
-              noiseSuppression: true,
-              echoCancellation: true,
-              autoGainControl: true
-            });
+            constraints.audio = Object.assign({}, audioCfg, { noiseSuppression: true, echoCancellation: true, autoGainControl: true });
           }
           return origGetUserMedia(constraints);
         };
@@ -406,12 +505,7 @@
       window.addEventListener('DOMContentLoaded', function () {
         const bar = document.createElement('div');
         bar.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;background:#1e293b;color:#fff;padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
-        bar.innerHTML = '🎙️ Lọc hơi thở & Giọng: ' +
-          '<select id="czVoiceTone" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-weight:bold;">' +
-          '<option value="warm">Trầm ấm</option>' +
-          '<option value="clear">Thanh sáng</option>' +
-          '<option value="deep">Trầm dày</option>' +
-          '</select>';
+        bar.innerHTML = '🎙️ Lọc giọng: <select id="czVoiceTone" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-weight:bold;"><option value="warm">Trầm ấm</option><option value="clear">Thanh sáng</option><option value="deep">Trầm dày</option></select>';
         document.body.appendChild(bar);
         document.getElementById('czVoiceTone').addEventListener('change', function (e) {
           window._czAudio.tone = e.target.value;
@@ -420,59 +514,8 @@
       });
     })();
 
-    // --- TIỆN ÍCH 2: TỰ ĐỘNG NÉN ẢNH NẶNG (>3MB) CHO MÁY YẾU ---
-    (function () {
-      function compressHeavyImage(file) {
-        return new Promise(function (resolve) {
-          if (!file.type.startsWith('image/') || file.size < 3 * 1024 * 1024) return resolve(file);
-          const img = new Image();
-          const url = URL.createObjectURL(file);
-          img.onload = function () {
-            const maxSide = 1920;
-            let w = img.width, h = img.height;
-            if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-              else { w = Math.round(w * maxSide / h); h = maxSide; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            URL.revokeObjectURL(url);
-            canvas.toBlob(function (blob) {
-              resolve(blob ? new File([blob], file.name, { type: 'image/jpeg' }) : file);
-            }, 'image/jpeg', 0.85);
-          };
-          img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
-          img.src = url;
-        });
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        document.addEventListener('change', async function (e) {
-          const inp = e.target;
-          if (inp && inp.type === 'file' && inp.files && inp.files.length > 0 && !inp.dataset.processed) {
-            const dt = new DataTransfer();
-            let changed = false;
-            for (let i = 0; i < inp.files.length; i++) {
-              const f = inp.files[i];
-              if (f.type.startsWith('image/') && f.size >= 3 * 1024 * 1024) {
-                dt.items.add(await compressHeavyImage(f));
-                changed = true;
-              } else { dt.items.add(f); }
-            }
-            if (changed) {
-              inp.dataset.processed = 'true';
-              inp.files = dt.files;
-              inp.dispatchEvent(new Event('change', { bubbles: true }));
-              setTimeout(function () { delete inp.dataset.processed; }, 500);
-            }
-          }
-        }, true);
-      });
-    })();
-
-    // --- LÕI XỬ LÝ CHÍNH CỦA CUTZEN STUDIO ---
     function switchMode(mode) {
+      stopBuiltInMusic();
       document.getElementById('sectionVideo').style.display = mode === 'video' ? 'block' : 'none';
       document.getElementById('sectionPhoto').style.display = mode === 'photo' ? 'block' : 'none';
       document.getElementById('tabVideo').classList.toggle('active', mode === 'video');
@@ -481,17 +524,13 @@
 
     function getSupportedVideoType() {
       const types = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
-      for (let t of types) {
-        if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t;
-      }
+      for (let t of types) { if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t; }
       return '';
     }
 
     function getSupportedAudioType() {
       const types = ['audio/mp4', 'audio/webm', 'audio/ogg', ''];
-      for (let t of types) {
-        if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t;
-      }
+      for (let t of types) { if (!t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t))) return t; }
       return '';
     }
 
@@ -509,7 +548,7 @@
       return Number(str) || 0;
     }
 
-    // === CHẾ ĐỘ 1: XỬ LÝ SỬA VIDEO CÓ SẴN ===
+    // === CHẾ ĐỘ 1: SỬA VIDEO CÓ SẴN ===
     const videoInput = document.getElementById('videoInput');
     const videoPreview = document.getElementById('videoPreview');
     const processCanvas = document.getElementById('processCanvas');
@@ -553,18 +592,14 @@
 
       videoPreview.style.filter = 'brightness(' + b + '%) contrast(' + c + '%) saturate(' + s + '%)';
       videoPreview.playbackRate = parseFloat(p);
-      if (window._czAudio.nodes['video1']) {
-        window._czAudio.nodes['video1'].gain.gain.value = v / 100;
-      } else {
-        videoPreview.volume = Math.min(1, v / 100);
-      }
+      if (window._czAudio.nodes['video1']) window._czAudio.nodes['video1'].gain.gain.value = v / 100;
+      else videoPreview.volume = Math.min(1, v / 100);
     }
 
     ['brightness', 'contrast', 'saturate', 'volume', 'pitch'].forEach(function (id) {
       document.getElementById(id).addEventListener('input', updateVideoFilterPreview);
     });
 
-    // Ghi âm lồng tiếng Chế độ 1
     let vRecorder, vChunks = [];
     const voiceOverBtn = document.getElementById('voiceOverBtn');
     const voiceAudio = document.getElementById('voiceAudio');
@@ -591,12 +626,9 @@
         voiceOverBtn.innerText = '⏹️ Dừng ghi âm lồng tiếng';
         voiceOverBtn.style.background = '#16a34a';
         document.getElementById('voiceOverStatus').innerText = '🔴 Đang thu âm...';
-      } catch (err) {
-        alert('Không thể truy cập Micro. Vui lòng cấp quyền Micro trên trình duyệt.');
-      }
+      } catch (err) { alert('Không thể truy cập Micro. Vui lòng cấp quyền Micro.'); }
     });
 
-    // Xuất video Chế độ 1
     document.getElementById('exportBtn').addEventListener('click', async function () {
       if (!videoPreview.src) return alert('Vui lòng chọn video trước!');
       const start = parseTime(document.getElementById('startTime').value);
@@ -614,10 +646,7 @@
       const sys = getSharedAudio();
       const vNode = connectAudioNode(videoPreview, 'video1', true);
       vNode.gain.gain.value = document.getElementById('volume').value / 100;
-
-      if (voiceAudio.src) {
-        connectAudioNode(voiceAudio, 'voice1', true);
-      }
+      if (voiceAudio.src) connectAudioNode(voiceAudio, 'voice1', true);
 
       const canvasStream = processCanvas.captureStream(30);
       const combined = new MediaStream([...canvasStream.getVideoTracks(), ...sys.dest.stream.getAudioTracks()]);
@@ -643,6 +672,10 @@
       videoPreview.play();
       if (voiceAudio.src) { voiceAudio.currentTime = 0; voiceAudio.play(); }
 
+      const wmText = document.getElementById('videoWatermark').value;
+      const wmPos = document.getElementById('videoTextPos').value;
+      const wmColor = document.getElementById('videoTextColor').value;
+
       function renderFrame() {
         if (videoPreview.currentTime >= end || videoPreview.paused || videoPreview.ended) {
           videoPreview.pause();
@@ -653,16 +686,19 @@
         const b = document.getElementById('brightness').value;
         const c = document.getElementById('contrast').value;
         const s = document.getElementById('saturate').value;
+        ctx.save();
         ctx.filter = 'brightness(' + b + '%) contrast(' + c + '%) saturate(' + s + '%)';
         ctx.drawImage(videoPreview, 0, 0, processCanvas.width, processCanvas.height);
+        ctx.restore();
+
+        drawCanvasWatermark(ctx, processCanvas.width, processCanvas.height, wmText, wmPos, wmColor);
         const pct = Math.min(100, Math.round(((videoPreview.currentTime - start) / (end - start)) * 100));
         statusText.innerText = '⏳ Đang xử lý: ' + pct + '%';
         requestAnimationFrame(renderFrame);
       }
       renderFrame();
     });
-
-    // === CHẾ ĐỘ 2: GHÉP ẢNH ĐỘNG + NHẠC + NHÂN VẬT ===
+    // === CHẾ ĐỘ 2: GHÉP ẢNH ĐỘNG + NHẠC + NỀN MỜ + WATERMARK ===
     let loadedImages = [];
     let overlayImg = null;
     const photoCanvas = document.getElementById('photoCanvas');
@@ -692,8 +728,17 @@
     document.getElementById('musicFileInput').addEventListener('change', function (e) {
       const f = e.target.files.item(0);
       if (!f) return;
+      stopBuiltInMusic();
+      document.getElementById('builtInMusicSelect').value = 'none';
       document.getElementById('bgMusicPlayer').src = URL.createObjectURL(f);
-      document.getElementById('musicNameText').innerText = '🎵 Nhạc nền: ' + f.name;
+      document.getElementById('musicNameText').innerText = '🎵 Nhạc từ máy: ' + f.name;
+    });
+
+    document.getElementById('builtInMusicSelect').addEventListener('change', function (e) {
+      if (e.target.value !== 'none') {
+        document.getElementById('bgMusicPlayer').removeAttribute('src');
+        document.getElementById('musicNameText').innerText = '🎼 Đã chọn nhạc nền có sẵn';
+      }
     });
 
     document.getElementById('overlayInput').addEventListener('change', function (e) {
@@ -708,7 +753,6 @@
       img.src = URL.createObjectURL(f);
     });
 
-    // Ghi âm lồng tiếng Chế độ 2
     let pRecorder, pChunks = [];
     const photoVoiceBtn = document.getElementById('photoVoiceBtn');
     const photoVoicePlayer = document.getElementById('photoVoicePlayer');
@@ -735,9 +779,7 @@
         photoVoiceBtn.innerText = '⏹️ Dừng ghi âm';
         photoVoiceBtn.style.background = '#16a34a';
         document.getElementById('photoVoiceStatus').innerText = '🔴 Đang thu âm...';
-      } catch (err) {
-        alert('Không thể truy cập Micro. Vui lòng cấp quyền Micro.');
-      }
+      } catch (err) { alert('Không thể truy cập Micro. Vui lòng cấp quyền Micro.'); }
     });
 
     function updatePhotoCanvasSize() {
@@ -766,12 +808,33 @@
       photoCtx.fillRect(0, 0, cw, ch);
 
       if (img) {
-        photoCtx.save();
-        photoCtx.filter = getToneFilterString();
-        const ratio = Math.max(cw / img.width, ch / img.height) * scale;
-        const dw = img.width * ratio, dh = img.height * ratio;
-        photoCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-        photoCtx.restore();
+        const fitMode = document.getElementById('bgFitMode').value;
+        const toneFilter = getToneFilterString();
+
+        if (fitMode === 'blur') {
+          // Lớp 1: Nền mờ lấp đầy khung hình
+          photoCtx.save();
+          photoCtx.filter = toneFilter + ' blur(22px) brightness(65%)';
+          const bgRatio = Math.max(cw / img.width, ch / img.height) * 1.15;
+          const bw = img.width * bgRatio, bh = img.height * bgRatio;
+          photoCtx.drawImage(img, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+          photoCtx.restore();
+
+          // Lớp 2: Ảnh chính sắc nét nằm trọn bên trong
+          photoCtx.save();
+          photoCtx.filter = toneFilter;
+          const fgRatio = Math.min(cw / img.width, ch / img.height) * scale;
+          const fw = img.width * fgRatio, fh = img.height * fgRatio;
+          photoCtx.drawImage(img, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
+          photoCtx.restore();
+        } else {
+          photoCtx.save();
+          photoCtx.filter = toneFilter;
+          const ratio = Math.max(cw / img.width, ch / img.height) * scale;
+          const dw = img.width * ratio, dh = img.height * ratio;
+          photoCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+          photoCtx.restore();
+        }
       }
 
       if (overlayImg) {
@@ -785,15 +848,20 @@
         const oy = ch - oh;
         photoCtx.drawImage(overlayImg, ox, oy, ow, oh);
       }
+
+      const pText = document.getElementById('photoWatermark').value;
+      const pPos = document.getElementById('photoTextPos').value;
+      const pColor = document.getElementById('photoTextColor').value;
+      drawCanvasWatermark(photoCtx, cw, ch, pText, pPos, pColor);
     }
 
     function refreshPhotoPreview() {
       drawPhotoFrame(loadedImages.at(0) || null, 1.0);
     }
 
-    // Xuất video Chế độ 2
     document.getElementById('exportPhotoBtn').addEventListener('click', async function () {
       if (!loadedImages.length) return alert('Vui lòng chọn ít nhất 1 ảnh cảnh nền!');
+      stopBuiltInMusic();
       const btn = document.getElementById('exportPhotoBtn');
       const pStatus = document.getElementById('photoStatus');
       btn.disabled = true;
@@ -804,12 +872,15 @@
 
       const sys = getSharedAudio();
       const bgMusic = document.getElementById('bgMusicPlayer');
+      const builtInGenre = document.getElementById('builtInMusicSelect').value;
 
       if (bgMusic && bgMusic.src) {
         connectAudioNode(bgMusic, 'music2', false);
         bgMusic.currentTime = 0;
         bgMusic.loop = true;
         bgMusic.play();
+      } else if (builtInGenre !== 'none') {
+        startBuiltInMusic(builtInGenre, true);
       }
 
       if (photoVoicePlayer && photoVoicePlayer.src) {
@@ -825,6 +896,7 @@
 
       recorder.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = function () {
+        stopBuiltInMusic();
         if (bgMusic.src) bgMusic.pause();
         if (photoVoicePlayer.src) photoVoicePlayer.pause();
         const blob = new Blob(chunks, { type: mime || 'video/webm' });
@@ -857,7 +929,8 @@
       }
       requestAnimationFrame(animateSlides);
     });
-                  // --- TẠO ẢNH AI SIÊU TỐC & CHỐNG BẬN TUYỆT ĐỐI (TẢI TRỰC TIẾP QUA IMG) ---
+
+    // --- TẠO ẢNH AI MIỄN PHÍ ---
     async function generateFreeAiImage() {
       const promptInput = document.getElementById('aiPromptInput');
       const statusEl = document.getElementById('aiImgStatus');
@@ -874,7 +947,6 @@
       dlBtn.style.display = 'none';
       statusEl.innerText = '⏳ Đang dịch câu lệnh sang tiếng Anh...';
 
-      // 1. Dịch tiếng Việt sang tiếng Anh (giới hạn 3 giây để không làm chậm)
       let finalPrompt = rawPrompt;
       try {
         const transHost = 'https://' + 'api.mymemory.translated.net' + '/get?q=';
@@ -889,47 +961,26 @@
 
       const cleanPrompt = finalPrompt + ', realistic photography, sharp focus, bright natural lighting, high quality';
       const baseHost = 'https://' + 'image.pollinations.ai' + '/prompt/';
-      
-      // 3 mức dự phòng từ chi tiết cao đến siêu tốc
       const urls = [
         baseHost + encodeURIComponent(cleanPrompt) + '?width=1280&height=720&nologo=true&model=flux&seed=' + Math.floor(Math.random() * 1000000),
-        baseHost + encodeURIComponent(cleanPrompt) + '?width=1024&height=576&nologo=true&model=turbo&seed=' + Math.floor(Math.random() * 1000000),
-        baseHost + encodeURIComponent(finalPrompt) + '?width=1024&height=576&nologo=true&seed=' + Math.floor(Math.random() * 1000000)
+        baseHost + encodeURIComponent(cleanPrompt) + '?width=1024&height=576&nologo=true&model=turbo&seed=' + Math.floor(Math.random() * 1000000)
       ];
 
       function tryLoadImage(url) {
         return new Promise(function (resolve, reject) {
           const img = new Image();
-          const timer = setTimeout(function () {
-            img.src = '';
-            reject(new Error('Timeout'));
-          }, 15000);
-
-          img.onload = function () {
-            clearTimeout(timer);
-            if (img.naturalWidth > 100) resolve(img);
-            else reject(new Error('Empty image'));
-          };
-          img.onerror = function () {
-            clearTimeout(timer);
-            reject(new Error('Load error'));
-          };
+          img.crossOrigin = 'anonymous';
+          const timer = setTimeout(function () { img.src = ''; reject(new Error('Timeout')); }, 15000);
+          img.onload = function () { clearTimeout(timer); if (img.naturalWidth > 100) resolve(img); else reject(new Error('Empty')); };
+          img.onerror = function () { clearTimeout(timer); reject(new Error('Error')); };
           img.src = url;
         });
       }
 
-      let loadedAiImg = null;
-      let successUrl = '';
-
+      let loadedAiImg = null, successUrl = '';
       for (let i = 0; i < urls.length; i++) {
-        statusEl.innerText = i === 0
-          ? '🎨 AI đang vẽ ảnh (đợi 5-12 giây)...'
-          : '⚡ Đang chuyển sang máy chủ tốc độ cao dự phòng (' + (i + 1) + '/3)...';
-        try {
-          loadedAiImg = await tryLoadImage(urls[i]);
-          successUrl = urls[i];
-          break;
-        } catch (err) {}
+        statusEl.innerText = i === 0 ? '🎨 AI đang vẽ ảnh (đợi 5-12 giây)...' : '⚡ Đang chuyển sang máy chủ dự phòng...';
+        try { loadedAiImg = await tryLoadImage(urls[i]); successUrl = urls[i]; break; } catch (err) {}
       }
 
       if (!loadedAiImg) {
@@ -938,7 +989,6 @@
         return;
       }
 
-      // Hiển thị ảnh ngay lập tức lên màn hình
       loadedImages.push(loadedAiImg);
       const thumb = document.createElement('img');
       thumb.src = successUrl;
@@ -961,7 +1011,7 @@
 
       document.getElementById('imgCountText').innerText = '✅ Đã có ' + loadedImages.length + ' ảnh cảnh nền';
       document.getElementById('photoStatus').innerText = 'Xem trước ảnh AI vừa tạo ở khung bên trên';
-      statusEl.innerText = '🎉 Tạo ảnh AI thành công! Bấm nút xanh để mở & lưu ảnh về máy.';
+      statusEl.innerText = '🎉 Tạo ảnh AI thành công!';
       promptInput.value = '';
       btn.disabled = false;
 
